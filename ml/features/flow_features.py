@@ -29,8 +29,8 @@ class FlowFeaturizer:
             pl.col("tot_bytes").cast(pl.Float64).log1p(),
             pl.col("src_bytes").cast(pl.Float64).log1p(),
             pl.col("dst_bytes").cast(pl.Float64).log1p(),
-            (pl.col("tot_bytes") / pl.col("tot_pkts").clip(lower_bound=1)).log1p(),
-            (pl.col("src_bytes") / pl.col("tot_bytes").clip(lower_bound=1)),
+            (pl.col("tot_bytes") / pl.col("tot_pkts").clip(lower_bound=1)).log1p().alias("bpp"),
+            (pl.col("src_bytes") / pl.col("tot_bytes").clip(lower_bound=1)).alias("src_frac"),
         )
         return e.to_numpy().astype(np.float32)
 

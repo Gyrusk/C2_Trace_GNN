@@ -1,0 +1,103 @@
+{
+ "model": "rf",
+ "split": {
+  "test": [
+   "S05",
+   "S13"
+  ],
+  "val": [
+   "S02",
+   "S04"
+  ],
+  "train": [
+   "S01",
+   "S03",
+   "S06",
+   "S08",
+   "S09",
+   "S10",
+   "S11",
+   "S12"
+  ],
+  "held_out_family": "Virut",
+  "unseen_family": true,
+  "name": "lofo:Virut",
+  "auxiliary": [
+   "S07"
+  ]
+ },
+ "tag": "main",
+ "seed": 1337,
+ "hardware": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.10",
+  "torch": "2.11.0+cu128",
+  "cpu": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU"
+ },
+ "info": {
+  "train_seconds": 0.7580902576446533,
+  "infer_seconds": 0.20180106163024902,
+  "infer_ms_per_checkpoint": 0.02031827040175685,
+  "peak_rss_mb": 666.14453125,
+  "features": [
+   "out_cnt_5m",
+   "out_cnt_60m",
+   "in_cnt_5m",
+   "in_cnt_60m",
+   "out_bytes_5m",
+   "out_bytes_60m",
+   "out_pkts_60m",
+   "mean_dur_60m",
+   "bytes_per_pkt_60m",
+   "noreply_frac_60m",
+   "udp_frac_60m",
+   "icmp_frac_60m",
+   "distinct_dst_5m",
+   "distinct_dst_60m",
+   "distinct_dport_60m",
+   "dst_diversity_60m",
+   "cum_out_cnt",
+   "cum_distinct_dst",
+   "time_since_last_out",
+   "freq_change",
+   "iat_mean_60m",
+   "iat_cv_60m",
+   "top_dst_share_60m",
+   "top_dst_cnt_60m",
+   "top_dst_iat_cv_60m",
+   "repeat_dst_frac_60m"
+  ],
+  "feature_importance": {
+   "out_cnt_5m": 0.0057,
+   "out_cnt_60m": 0.02857,
+   "in_cnt_5m": 0.0086,
+   "in_cnt_60m": 0.03838,
+   "out_bytes_5m": 0.00838,
+   "out_bytes_60m": 0.01639,
+   "out_pkts_60m": 0.0159,
+   "mean_dur_60m": 0.01557,
+   "bytes_per_pkt_60m": 0.01501,
+   "noreply_frac_60m": 0.14119,
+   "udp_frac_60m": 0.0213,
+   "icmp_frac_60m": 0.03794,
+   "distinct_dst_5m": 0.02949,
+   "distinct_dst_60m": 0.12759,
+   "distinct_dport_60m": 0.01024,
+   "dst_diversity_60m": 0.08188,
+   "cum_out_cnt": 0.02761,
+   "cum_distinct_dst": 0.07628,
+   "time_since_last_out": 0.01537,
+   "freq_change": 0.00253,
+   "iat_mean_60m": 0.02622,
+   "iat_cv_60m": 0.00678,
+   "top_dst_share_60m": 0.03726,
+   "top_dst_cnt_60m": 0.02863,
+   "top_dst_iat_cv_60m": 0.01715,
+   "repeat_dst_frac_60m": 0.16005
+  },
+  "n_train_checkpoints": 7968
+ },
+ "drop_groups": [],
+ "saved_utc": "2026-12-13T18:35:07Z"
+}

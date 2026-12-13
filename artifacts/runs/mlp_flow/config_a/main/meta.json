@@ -1,0 +1,191 @@
+{
+ "model": "mlp_flow",
+ "split": {
+  "description": "Main split. Test = S03,S04,S05,S10,S11,S12,S13; pool = S01,S02,S06,S08,S09.",
+  "unseen_family": false,
+  "train": [
+   "S01",
+   "S06",
+   "S09"
+  ],
+  "val": [
+   "S02",
+   "S08"
+  ],
+  "test": [
+   "S03",
+   "S04",
+   "S05",
+   "S10",
+   "S11",
+   "S12",
+   "S13"
+  ],
+  "name": "config_a",
+  "auxiliary": [
+   "S07"
+  ]
+ },
+ "tag": "main",
+ "seed": 1337,
+ "hardware": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.10",
+  "torch": "2.11.0+cu128",
+  "cpu": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU"
+ },
+ "info": {
+  "train_seconds": 5.248306751251221,
+  "infer_seconds": 1.3474256992340088,
+  "infer_ms_per_flow": 0.0016945319240179143,
+  "peak_rss_mb": 2316.22265625,
+  "cuda_peak_mb": 86.25048828125,
+  "history": [
+   {
+    "epoch": 1,
+    "train_loss": 0.26955283617997366,
+    "val_flow_ap": 0.8198219742313994
+   },
+   {
+    "epoch": 2,
+    "train_loss": 0.216139586023314,
+    "val_flow_ap": 0.8622253740304571
+   },
+   {
+    "epoch": 3,
+    "train_loss": 0.19604585853209516,
+    "val_flow_ap": 0.8678095638029798
+   },
+   {
+    "epoch": 4,
+    "train_loss": 0.18322949121497575,
+    "val_flow_ap": 0.8680310084814538
+   },
+   {
+    "epoch": 5,
+    "train_loss": 0.17473561608276533,
+    "val_flow_ap": 0.8706058167321002
+   },
+   {
+    "epoch": 6,
+    "train_loss": 0.16931268436520905,
+    "val_flow_ap": 0.8715743776107904
+   },
+   {
+    "epoch": 7,
+    "train_loss": 0.164775621867885,
+    "val_flow_ap": 0.8761423957151661
+   },
+   {
+    "epoch": 8,
+    "train_loss": 0.15945984960543852,
+    "val_flow_ap": 0.8810478388135412
+   },
+   {
+    "epoch": 9,
+    "train_loss": 0.15588433538409086,
+    "val_flow_ap": 0.8882388731085145
+   },
+   {
+    "epoch": 10,
+    "train_loss": 0.15250946231768564,
+    "val_flow_ap": 0.8845742254060882
+   },
+   {
+    "epoch": 11,
+    "train_loss": 0.14988056276820524,
+    "val_flow_ap": 0.8841255931521794
+   },
+   {
+    "epoch": 12,
+    "train_loss": 0.14647866388055142,
+    "val_flow_ap": 0.895533543492573
+   },
+   {
+    "epoch": 13,
+    "train_loss": 0.14438671220713073,
+    "val_flow_ap": 0.8979616961634834
+   },
+   {
+    "epoch": 14,
+    "train_loss": 0.14255935092510005,
+    "val_flow_ap": 0.9024661006693553
+   },
+   {
+    "epoch": 15,
+    "train_loss": 0.14055193166265245,
+    "val_flow_ap": 0.9004449759133701
+   },
+   {
+    "epoch": 16,
+    "train_loss": 0.13840394578647502,
+    "val_flow_ap": 0.9050610783022863
+   },
+   {
+    "epoch": 17,
+    "train_loss": 0.13720686444042712,
+    "val_flow_ap": 0.9014427747115361
+   },
+   {
+    "epoch": 18,
+    "train_loss": 0.136018923019195,
+    "val_flow_ap": 0.9068194227705001
+   },
+   {
+    "epoch": 19,
+    "train_loss": 0.1345044729171671,
+    "val_flow_ap": 0.9062439571516032
+   },
+   {
+    "epoch": 20,
+    "train_loss": 0.1333323462715351,
+    "val_flow_ap": 0.9124776850920706
+   },
+   {
+    "epoch": 21,
+    "train_loss": 0.13223773000310837,
+    "val_flow_ap": 0.9184562902203499
+   },
+   {
+    "epoch": 22,
+    "train_loss": 0.13127579551517532,
+    "val_flow_ap": 0.9140499900993067
+   },
+   {
+    "epoch": 23,
+    "train_loss": 0.13038818207724198,
+    "val_flow_ap": 0.9181104417609371
+   },
+   {
+    "epoch": 24,
+    "train_loss": 0.1298042921980095,
+    "val_flow_ap": 0.9220218491207934
+   },
+   {
+    "epoch": 25,
+    "train_loss": 0.12894196820207013,
+    "val_flow_ap": 0.9192385236561049
+   },
+   {
+    "epoch": 26,
+    "train_loss": 0.127904698050557,
+    "val_flow_ap": 0.9183203101967697
+   },
+   {
+    "epoch": 27,
+    "train_loss": 0.1278019880997075,
+    "val_flow_ap": 0.9183435339330401
+   },
+   {
+    "epoch": 28,
+    "train_loss": 0.12724424183368682,
+    "val_flow_ap": 0.9206472641596466
+   }
+  ],
+  "n_train_flows": 297550,
+  "aggregation": "max flow logit over host outgoing flows in (t-interval, t]"
+ },
+ "drop_groups": [],
+ "saved_utc": "2026-12-13T18:29:13Z"
+}
