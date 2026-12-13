@@ -1,0 +1,120 @@
+{
+ "model": "tgn",
+ "split": {
+  "test": [
+   "S06"
+  ],
+  "val": [
+   "S02",
+   "S04"
+  ],
+  "train": [
+   "S01",
+   "S03",
+   "S05",
+   "S08",
+   "S09",
+   "S10",
+   "S11",
+   "S12",
+   "S13"
+  ],
+  "held_out_family": "DonBot/Menti",
+  "unseen_family": true,
+  "name": "lofo:DonBot/Menti",
+  "auxiliary": [
+   "S07"
+  ]
+ },
+ "tag": "main",
+ "smoke": false,
+ "config": {
+  "memory_dim": 100,
+  "time_dim": 32,
+  "embedding_dim": 100,
+  "neighbours": 15,
+  "mlp_hidden": 64,
+  "dropout": 0.2,
+  "lr": 0.001,
+  "weight_decay": 1e-05,
+  "event_batch": 20000,
+  "epochs": 12,
+  "patience": 3,
+  "loss": "bce",
+  "focal_gamma": 2.0,
+  "use_time_encoding": true,
+  "use_edge_features": true,
+  "use_memory": true,
+  "use_host_features": true,
+  "drop_feature_groups": []
+ },
+ "hardware": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.10",
+  "torch": "2.11.0+cu128",
+  "cpu": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU"
+ },
+ "device": "cuda",
+ "history": [
+  {
+   "epoch": 1,
+   "train_loss": 0.33207203041610334,
+   "val_loss": 12.452457955010749,
+   "val_ap": 0.8204586733270882,
+   "train_ap": 0.9850246800021096,
+   "seconds": 59.57960534095764
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.16007839490289263,
+   "val_loss": 0.5786912548288041,
+   "val_ap": 0.9522688397451928,
+   "train_ap": 0.9926161545149687,
+   "seconds": 59.51682472229004
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.15812419889456247,
+   "val_loss": 0.3000515891856161,
+   "val_ap": 0.9880604953363255,
+   "train_ap": 0.9931048899564728,
+   "seconds": 60.514199018478394
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.11924141501335063,
+   "val_loss": 0.7080903357750163,
+   "val_ap": 0.9597768747047708,
+   "train_ap": 0.9937629457767665,
+   "seconds": 58.486539363861084
+  },
+  {
+   "epoch": 5,
+   "train_loss": 0.17496024602022947,
+   "val_loss": 3.488576682611887,
+   "val_ap": 0.6823665128283263,
+   "train_ap": 0.9949429929090929,
+   "seconds": 55.88916802406311
+  },
+  {
+   "epoch": 6,
+   "train_loss": 0.127293406964289,
+   "val_loss": 1.2104306466183377,
+   "val_ap": 0.9755094071855364,
+   "train_ap": 0.9957037394232605,
+   "seconds": 56.01287317276001
+  }
+ ],
+ "best_epoch": 3,
+ "parameters": 218017,
+ "train_seconds": 349.9992096424103,
+ "test_replay_seconds": 0.40100884437561035,
+ "test_events": 558891,
+ "test_events_per_second": 1393712.402703286,
+ "peak_rss_mb": 1919.0859375,
+ "cuda_peak_mb": 2898.697265625,
+ "bundle_sha256": "9484d099950a460a77518922b8515004182a7c9f73e9d971bba95a51766a2e71",
+ "bundle_bytes": 883957,
+ "saved_utc": "2026-12-13T19:09:11Z"
+}

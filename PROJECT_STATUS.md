@@ -70,9 +70,12 @@ LOFO (held-out family; detected / normal FP):
 | Neris | 12/12, 0/8 | 2/12, 0/8 (host AP 1.0, threshold too strict) |
 | Rbot | 15/15, 1/12 | 15/15, 0/12 |
 | Virut | 2/2, 0/6 | 2/2, 1/6 |
-| DonBot/Menti | 1/1, 0/3 | running |
-| Murlo | 1/1, 2/3 | running |
-| NSIS.ay | 2/3, 0/3 | running |
+| DonBot/Menti | 1/1, 0/3 | 1/1, 1/3 |
+| Murlo | 1/1, 2/3 | 1/1, 2/3 (host AP 0.33) |
+| NSIS.ay | 2/3, 0/3 | 3/3, 0/3 |
+
+Non-temporal flow MLP LOFO: Neris 0/12, Rbot 12/15 (7/12 FP), Virut 0/2, DonBot 0/1, Murlo 0/1, NSIS 0/3 — its validation thresholds are mostly too strict to fire. Config B: 14/14, 7/14 FP.
+All rf/tgn/mlp_flow runs complete (2026-12-14 ~00:50). Graph baselines + ablations running (chained job).
 
 ## Known issues / notes
 - Never edit files via PowerShell `Get-Content -Raw`/`WriteAllText` (garbles UTF-8 on PS 5.1) — happened once, repaired.

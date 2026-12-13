@@ -1,0 +1,136 @@
+{
+ "model": "mlp_flow",
+ "split": {
+  "description": "Reverse of Config A (split-sensitivity check).",
+  "unseen_family": false,
+  "train": [
+   "S03",
+   "S05",
+   "S10",
+   "S11",
+   "S13"
+  ],
+  "val": [
+   "S04",
+   "S12"
+  ],
+  "test": [
+   "S01",
+   "S02",
+   "S06",
+   "S08",
+   "S09"
+  ],
+  "name": "config_b",
+  "auxiliary": [
+   "S07"
+  ]
+ },
+ "tag": "main",
+ "seed": 1337,
+ "hardware": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.10",
+  "torch": "2.11.0+cu128",
+  "cpu": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU"
+ },
+ "info": {
+  "train_seconds": 3.5070090293884277,
+  "infer_seconds": 1.304969310760498,
+  "infer_ms_per_flow": 0.0016411384748000694,
+  "peak_rss_mb": 2384.37109375,
+  "cuda_peak_mb": 40.9208984375,
+  "history": [
+   {
+    "epoch": 1,
+    "train_loss": 0.34115484955341063,
+    "val_flow_ap": 0.7497279635352152
+   },
+   {
+    "epoch": 2,
+    "train_loss": 0.11718095565484993,
+    "val_flow_ap": 0.7952507960904462
+   },
+   {
+    "epoch": 3,
+    "train_loss": 0.10204317256591089,
+    "val_flow_ap": 0.8198530032510032
+   },
+   {
+    "epoch": 4,
+    "train_loss": 0.09706021008455744,
+    "val_flow_ap": 0.8598891099944206
+   },
+   {
+    "epoch": 5,
+    "train_loss": 0.09230896503313545,
+    "val_flow_ap": 0.8802519333081582
+   },
+   {
+    "epoch": 6,
+    "train_loss": 0.08780898039923056,
+    "val_flow_ap": 0.9007187722261243
+   },
+   {
+    "epoch": 7,
+    "train_loss": 0.08370002534254152,
+    "val_flow_ap": 0.9194965641348993
+   },
+   {
+    "epoch": 8,
+    "train_loss": 0.07954931215146761,
+    "val_flow_ap": 0.9202257738094879
+   },
+   {
+    "epoch": 9,
+    "train_loss": 0.07614070590516388,
+    "val_flow_ap": 0.9231545209157499
+   },
+   {
+    "epoch": 10,
+    "train_loss": 0.07306657284619468,
+    "val_flow_ap": 0.9187950772891709
+   },
+   {
+    "epoch": 11,
+    "train_loss": 0.07031230907589671,
+    "val_flow_ap": 0.9170970514296588
+   },
+   {
+    "epoch": 12,
+    "train_loss": 0.0678914937038786,
+    "val_flow_ap": 0.9224832115962558
+   },
+   {
+    "epoch": 13,
+    "train_loss": 0.06622110452621507,
+    "val_flow_ap": 0.9262280437553425
+   },
+   {
+    "epoch": 14,
+    "train_loss": 0.06431298462712338,
+    "val_flow_ap": 0.9231599577754483
+   },
+   {
+    "epoch": 15,
+    "train_loss": 0.06260560192139573,
+    "val_flow_ap": 0.9234452155538744
+   },
+   {
+    "epoch": 16,
+    "train_loss": 0.06148010178285553,
+    "val_flow_ap": 0.9256858150625638
+   },
+   {
+    "epoch": 17,
+    "train_loss": 0.06011060258533507,
+    "val_flow_ap": 0.9201326538528587
+   }
+  ],
+  "n_train_flows": 350245,
+  "aggregation": "max flow logit over host outgoing flows in (t-interval, t]"
+ },
+ "drop_groups": [],
+ "saved_utc": "2026-12-13T19:20:41Z"
+}

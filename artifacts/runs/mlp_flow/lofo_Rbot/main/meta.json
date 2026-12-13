@@ -1,0 +1,126 @@
+{
+ "model": "mlp_flow",
+ "split": {
+  "test": [
+   "S03",
+   "S04",
+   "S10",
+   "S11"
+  ],
+  "val": [
+   "S02",
+   "S12"
+  ],
+  "train": [
+   "S01",
+   "S05",
+   "S06",
+   "S08",
+   "S09",
+   "S13"
+  ],
+  "held_out_family": "Rbot",
+  "unseen_family": true,
+  "name": "lofo:Rbot",
+  "auxiliary": [
+   "S07"
+  ]
+ },
+ "tag": "main",
+ "seed": 1337,
+ "hardware": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.10",
+  "torch": "2.11.0+cu128",
+  "cpu": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU"
+ },
+ "info": {
+  "train_seconds": 3.911881923675537,
+  "infer_seconds": 1.3064157962799072,
+  "infer_ms_per_flow": 0.0016429575850424093,
+  "peak_rss_mb": 2326.23828125,
+  "cuda_peak_mb": 42.9814453125,
+  "history": [
+   {
+    "epoch": 1,
+    "train_loss": 0.4261340657909293,
+    "val_flow_ap": 0.9197363929620046
+   },
+   {
+    "epoch": 2,
+    "train_loss": 0.31664870013676055,
+    "val_flow_ap": 0.928531808179212
+   },
+   {
+    "epoch": 3,
+    "train_loss": 0.2831348079583259,
+    "val_flow_ap": 0.9333830879851917
+   },
+   {
+    "epoch": 4,
+    "train_loss": 0.26437246834223277,
+    "val_flow_ap": 0.9371040020357739
+   },
+   {
+    "epoch": 5,
+    "train_loss": 0.25017034192330945,
+    "val_flow_ap": 0.9437818036044128
+   },
+   {
+    "epoch": 6,
+    "train_loss": 0.2381553453150988,
+    "val_flow_ap": 0.9462326787944981
+   },
+   {
+    "epoch": 7,
+    "train_loss": 0.2291248457098068,
+    "val_flow_ap": 0.951364725367096
+   },
+   {
+    "epoch": 8,
+    "train_loss": 0.221298438820142,
+    "val_flow_ap": 0.9534753759845458
+   },
+   {
+    "epoch": 9,
+    "train_loss": 0.21513638910227625,
+    "val_flow_ap": 0.9566752979585438
+   },
+   {
+    "epoch": 10,
+    "train_loss": 0.20949679352772246,
+    "val_flow_ap": 0.956090588294856
+   },
+   {
+    "epoch": 11,
+    "train_loss": 0.2053261491167848,
+    "val_flow_ap": 0.9597242837416111
+   },
+   {
+    "epoch": 12,
+    "train_loss": 0.2015867517313626,
+    "val_flow_ap": 0.9551992565078677
+   },
+   {
+    "epoch": 13,
+    "train_loss": 0.19837053308020008,
+    "val_flow_ap": 0.956441001047903
+   },
+   {
+    "epoch": 14,
+    "train_loss": 0.195198427556395,
+    "val_flow_ap": 0.9572986122845357
+   },
+   {
+    "epoch": 15,
+    "train_loss": 0.1931951025737723,
+    "val_flow_ap": 0.9575927937672795
+   }
+  ],
+  "n_train_flows": 452768,
+  "aggregation": "max flow logit over host outgoing flows in (t-interval, t]"
+ },
+ "drop_groups": [],
+ "saved_utc": "2026-12-13T19:21:03Z"
+}

@@ -1,0 +1,81 @@
+{
+ "model": "mlp_flow",
+ "split": {
+  "test": [
+   "S01",
+   "S02",
+   "S09"
+  ],
+  "val": [
+   "S04",
+   "S08"
+  ],
+  "train": [
+   "S03",
+   "S05",
+   "S06",
+   "S10",
+   "S11",
+   "S12",
+   "S13"
+  ],
+  "held_out_family": "Neris",
+  "unseen_family": true,
+  "name": "lofo:Neris",
+  "auxiliary": [
+   "S07"
+  ]
+ },
+ "tag": "main",
+ "seed": 1337,
+ "hardware": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.10",
+  "torch": "2.11.0+cu128",
+  "cpu": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU"
+ },
+ "info": {
+  "train_seconds": 1.524184226989746,
+  "infer_seconds": 1.3358163833618164,
+  "infer_ms_per_flow": 0.0016799319676918465,
+  "peak_rss_mb": 2572.9296875,
+  "cuda_peak_mb": 84.34814453125,
+  "history": [
+   {
+    "epoch": 1,
+    "train_loss": 0.3424130623574698,
+    "val_flow_ap": 0.8849719414447985
+   },
+   {
+    "epoch": 2,
+    "train_loss": 0.11971716505612022,
+    "val_flow_ap": 0.9178953518275431
+   },
+   {
+    "epoch": 3,
+    "train_loss": 0.1044602985290106,
+    "val_flow_ap": 0.885479414425605
+   },
+   {
+    "epoch": 4,
+    "train_loss": 0.09854452710617893,
+    "val_flow_ap": 0.8857198355822079
+   },
+   {
+    "epoch": 5,
+    "train_loss": 0.09400644875679057,
+    "val_flow_ap": 0.8676697320862679
+   },
+   {
+    "epoch": 6,
+    "train_loss": 0.0900816536132649,
+    "val_flow_ap": 0.8630571188465365
+   }
+  ],
+  "n_train_flows": 372012,
+  "aggregation": "max flow logit over host outgoing flows in (t-interval, t]"
+ },
+ "drop_groups": [],
+ "saved_utc": "2026-12-13T19:20:51Z"
+}
