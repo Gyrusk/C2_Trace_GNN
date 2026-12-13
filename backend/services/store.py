@@ -83,8 +83,18 @@ def host_stats(sid: str) -> pl.DataFrame:
     return df.with_columns(connections=pl.col("out_flows") + pl.col("in_flows"))
 
 
+def default_model() -> str:
+    """The proposed TGN when its held-out predictions exist, else the first available model."""
+    av = available_models()
+    return "tgn" if "tgn" in av or not av else av[0]
+
+
+def predictions(model: str | None = None) -> pl.DataFrame | None:
+    return _predictions(model or default_model())
+
+
 @lru_cache(maxsize=8)
-def predictions(model: str = "tgn") -> pl.DataFrame | None:
+def _predictions(model: str) -> pl.DataFrame | None:
     p = ART / "predictions" / f"heldout_{model}.parquet"
     return pl.read_parquet(p) if p.exists() else None
 
@@ -102,14 +112,14 @@ def scenario_bounds(sid: str) -> tuple[float, float]:
     return float(ev["avail_ts"].min()), float(ev["avail_ts"].max())
 
 
-def host_scores(sid: str, model: str = "tgn") -> pl.DataFrame:
+def host_scores(sid: str, model: str | None = None) -> pl.DataFrame:
     p = predictions(model)
     if p is None:
         return pl.DataFrame()
     return p.filter(pl.col("scenario_id") == sid)
 
 
-def latest_tiers(sid: str, t_to: float, model: str = "tgn") -> dict[int, dict]:
+def latest_tiers(sid: str, t_to: float, model: str | None = None) -> dict[int, dict]:
     """Tier of each scored host from its stored checkpoints up to t_to (max over the window)."""
     s = host_scores(sid, model)
     if s.height == 0:

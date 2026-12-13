@@ -1,0 +1,34 @@
+/* C2-TRACE design tokens — loaded last so they win over any other global stylesheet. See DESIGN.md. */
+:root {
+  --background: #F5F5F1;
+  --surface: #FFFFFF;
+  --surface-muted: #EBEEEA;
+  --text: #202723;
+  --text-secondary: #59635D;
+  --border: #D9DFD9;
+
+  --accent: #2C675D;
+  --accent-muted: #E2EDE8;
+
+  --warning: #B77928;
+  --warning-muted: #FFF3DD;
+
+  --danger: #B3423E;
+  --danger-muted: #FBE8E5;
+
+  --normal: #87968C;
+  --graph-edge: #BAC4BC;
+
+  --baseline-1: #6F7C74;
+  --baseline-2: #9AA59E;
+  --baseline-3: #C3CBC5;
+
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+  --radius: 6px;
+  --gutter: 24px;
+  --nav-h: 52px;
+  --shadow-float: 0 4px 16px rgba(32, 39, 35, 0.10);
+}

@@ -103,7 +103,7 @@ def models():
 # ----------------------------------------------------------------- graph and hosts
 @router.get("/graph")
 def graph(scenario: str, t_from: float | None = None, t_to: float | None = None,
-          max_nodes: int = Query(120, ge=10, le=400), model: ModelName = "tgn"):
+          max_nodes: int = Query(120, ge=10, le=400), model: ModelName | None = None):
     sid = need_scenario(scenario)
     t0, t1 = store.scenario_bounds(sid)
     t_from = t0 if t_from is None else max(t0, t_from)
@@ -146,7 +146,7 @@ def graph(scenario: str, t_from: float | None = None, t_to: float | None = None,
 @router.get("/hosts")
 def hosts(scenario: str, scope: Literal["scored", "internal", "all"] = "scored", tier: str | None = None,
           search: str | None = Query(None, max_length=32), page: int = Query(1, ge=1), page_size: int = Query(50, ge=1, le=200),
-          model: ModelName = "tgn"):
+          model: ModelName | None = None):
     sid = need_scenario(scenario)
     df = store.host_stats(sid)
     tiers = store.latest_tiers(sid, store.scenario_bounds(sid)[1], model)
@@ -160,7 +160,8 @@ def hosts(scenario: str, scope: Literal["scored", "internal", "all"] = "scored",
                                                                 return_dtype=pl.Utf8))
     if tier:
         df = df.filter(pl.col("tier") == tier)
-    df = df.sort(["tier", "connections"], descending=[False, True], nulls_last=True)
+    rank = pl.col("tier").replace_strict({"malicious": 0, "suspicious": 1, "legitimate": 2}, default=3, return_dtype=pl.Int8)
+    df = df.with_columns(_rank=rank).sort(["_rank", "connections"], descending=[False, True])
     total = df.height
     pg = df.slice((page - 1) * page_size, page_size)
     items = [{"id": r["pseudonym"], "connections": int(r["connections"]), "distinct_destinations": int(r["distinct_dst"]),
@@ -172,7 +173,7 @@ def hosts(scenario: str, scope: Literal["scored", "internal", "all"] = "scored",
 
 
 @router.get("/hosts/{hid}")
-def host_detail(hid: str, model: ModelName = "tgn"):
+def host_detail(hid: str, model: ModelName | None = None):
     sid, nid = need_host(hid)
     st = store.host_stats(sid).filter(pl.col("node_id") == nid).to_dicts()[0]
     sc = store.host_scores(sid, model).filter(pl.col("node_id") == nid).sort("t")
@@ -210,7 +211,7 @@ def host_detail(hid: str, model: ModelName = "tgn"):
 
 @router.get("/hosts/{hid}/timeline")
 def host_timeline(hid: str, t_from: float | None = None, t_to: float | None = None,
-                  page: int = Query(1, ge=1), page_size: int = Query(100, ge=1, le=500), model: ModelName = "tgn"):
+                  page: int = Query(1, ge=1), page_size: int = Query(100, ge=1, le=500), model: ModelName | None = None):
     sid, nid = need_host(hid)
     ev = store.events(sid).filter((pl.col("src") == nid) | (pl.col("dst") == nid))
     if t_from is not None:
@@ -236,7 +237,7 @@ def host_timeline(hid: str, t_from: float | None = None, t_to: float | None = No
 
 
 @router.get("/hosts/{hid}/neighbours")
-def host_neighbours(hid: str, limit: int = Query(30, ge=1, le=200), model: ModelName = "tgn"):
+def host_neighbours(hid: str, limit: int = Query(30, ge=1, le=200), model: ModelName | None = None):
     sid, nid = need_host(hid)
     ev = store.events(sid)
     mine = ev.filter(pl.col("src") == nid)["dst"].unique()
@@ -395,7 +396,7 @@ def training_history():
 class InvestigateReq(BaseModel):
     host: str = Field(pattern=r"^S(0[1-9]|1[0-3])-h\d{6}$")
     at_ts: float | None = None
-    model: ModelName = "tgn"
+    model: ModelName | None = None
 
 
 @router.get("/incidents")
@@ -406,6 +407,7 @@ def incidents(limit: int = Query(50, ge=1, le=500)):
 @router.post("/incidents/investigate")
 def incidents_investigate(req: InvestigateReq):
     sid, nid = need_host(req.host)
+    req.model = req.model or store.default_model()
     p = store.predictions(req.model)
     if p is None:
         err(503, "not_ready", f"No held-out predictions for model {req.model}")
@@ -413,6 +415,7 @@ def incidents_investigate(req: InvestigateReq):
         res = investigate(p, sid, nid, req.at_ts)
     except KeyError:
         err(404, "not_scored", "This host has no stored model scores (only labelled workstations are scored)")
+    res["model"] = req.model
     inc_store.save(res, req.model)
     return res
 
