@@ -1,0 +1,392 @@
+{
+  "S08/capture20110816-3.binetflow": {
+    "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-49/detailed-bidirectional-flow-labels/capture20110816-3.binetflow",
+    "path": "data/raw/S08/capture20110816-3.binetflow",
+    "bytes": 403955463,
+    "sha256": "c3884b629e152e3144c2d7250d01939c199fa8a135a88f0c775ee3be0237f01f",
+    "downloaded_utc": "2026-12-13T18:19:02+00:00",
+    "scenario": "S08",
+    "capture": 49,
+    "kind": "binetflow"
+  },
+  "S08/docs/README.md": {
+    "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-49/README.md",
+    "path": "data/raw/S08/docs/README.md",
+    "bytes": 4161,
+    "sha256": "830d4c53fea885ac257e1e952984f02a23e95c1cab2194a8657012b1774c604c",
+    "downloaded_utc": "2026-12-13T18:19:03+00:00",
+    "scenario": "S08",
+    "capture": 49,
+    "kind": "documentation"
+  },
+  "S08/docs/README.html": {
+    "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-49/README.html",
+    "path": "data/raw/S08/docs/README.html",
+    "bytes": 4827,
+    "sha256": "32ba4823ec2f140bd013a39d70c3ad98c7fa0a22efa39e781db9b6ed33d10a40",
+    "downloaded_utc": "2026-12-13T18:19:04+00:00",
+    "scenario": "S08",
+    "capture": 49,
+    "kind": "documentation"
+  },
+  "S01/capture20110810.binetflow": {
+    "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-42/detailed-bidirectional-flow-labels/capture20110810.binetflow",
+    "path": "data/raw/S01/capture20110810.binetflow",
+    "bytes": 386629271,
+    "sha256": "be09f7f6a06beef0134152dc88bff85f0027db4affe07b3fbe956bbb49be5430",
+    "downloaded_utc": "2026-12-13T18:20:21+00:00",
+    "scenario": "S01",
+    "capture": 42,
+    "kind": "binetflow"
+  },
+  "S01/docs/README.md": {
+    "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-42/README.md",
+    "path": "data/raw/S01/docs/README.md",
+    "bytes": 5137,
+    "sha256": "218f8941e3842dc060feec044689733af22e78495b6ab291f7396ea460fa392a",
+    "downloaded_utc": "2026-12-13T18:20:22+00:00",
+    "scenario": "S01",
+    "capture": 42,
+    "kind": "documentation"
+  },
+  "S01/docs/README.html": {
+    "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-42/README.html",
+    "path": "data/raw/S01/docs/README.html",
+    "bytes": 5862,
+    "sha256": "34a93690eb87aaf1f3424f0424be99a9eadc7429cce1db1451d5371f39ee80f0",
+    "downloaded_utc": "2026-12-13T18:20:23+00:00",
+    "scenario": "S01",
+    "capture": 42,
+    "kind": "documentation"
+  },
+  "S02/capture20110811.binetflow": {
+    "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-43/detailed-bidirectional-flow-labels/capture20110811.binetflow",
+    "path": "data/raw/S02/capture20110811.binetflow",
+    "bytes": 247231783,
+    "sha256": "7b5bbca3cc8acc5ac13153ec96cf0168a9e2e8ba084b36576e9853ffebb72dca",
+    "downloaded_utc": "2026-12-13T18:21:20+00:00",
+    "scenario": "S02",
+    "capture": 43,
+    "kind": "binetflow"
+  },
+  "S02/docs/README.md": {
+    "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-43/README.md",
+    "path": "data/raw/S02/docs/README.md",
+    "bytes": 4541,
+    "sha256": "c2b6ac4523ed283358ba5d18afb5ae925f2dc2d58aca81318ccd5509489b5804",
+    "downloaded_utc": "2026-12-13T18:21:21+00:00",
+    "scenario": "S02",
+    "capture": 43,
+    "kind": "documentation"
+  },
+  "S02/docs/README.html": {
+    "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-43/README.html",
+    "path": "data/raw/S02/docs/README.html",
+    "bytes": 5427,
+    "sha256": "c5f20c90d46cea1ea355467476460ad4a501dcefd085c2a45cbb8cd3cb55820e",
+    "downloaded_utc": "2026-12-13T18:21:22+00:00",
+    "scenario": "S02",
+    "capture": 43,
+    "kind": "documentation"
+  },
+  "S03/capture20110812.binetflow": {
+    "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-44/detailed-bidirectional-flow-labels/capture20110812.binetflow",
+    "path": "data/raw/S03/capture20110812.binetflow",
+    "bytes": 639643247,
+    "sha256": "0ebcd1df082bb5f85f8254c3857b02fdbb597c9b2ee7c50f908cc24ca92c0054",
+    "downloaded_utc": "2026-12-13T18:22:58+00:00",
+    "scenario": "S03",
+    "capture": 44,
+    "kind": "binetflow"
+  },
+  "S03/docs/README.md": {
+    "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-44/README.md",
+    "path": "data/raw/S03/docs/README.md",
+    "bytes": 4828,
+    "sha256": "07e086a2fa6c3cb12309712c29e06c633fdd4d0127ed86bf4509d375af88d391",
+    "downloaded_utc": "2026-12-13T18:23:00+00:00",
+    "scenario": "S03",
+    "capture": 44,
+    "kind": "documentation"
+  },
+  "S03/docs/README.html": {
+    "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-44/README.html",
+    "path": "data/raw/S03/docs/README.html",
+    "bytes": 5718,
+    "sha256": "c295cafe0e8659e63122e57022a058204cc31de8aa3717fe63a1bae39a8a171e",
+    "downloaded_utc": "2026-12-13T18:23:01+00:00",
+    "scenario": "S03",
+    "capture": 44,
+    "kind": "documentation"
+  },
+  "S04/capture20110815.binetflow": {
+    "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-45/detailed-bidirectional-flow-labels/capture20110815.binetflow",
+    "path": "data/raw/S04/capture20110815.binetflow",
+    "bytes": 153789874,
+    "sha256": "30353fcffe971e97839ccffaa1675535490420f1ba1f65e5c90f6a815a8ab2c0",
+    "downloaded_utc": "2026-12-13T18:23:32+00:00",
+    "scenario": "S04",
+    "capture": 45,
+    "kind": "binetflow"
+  },
+  "S04/docs/README.md": {
+    "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-45/README.md",
+    "path": "data/raw/S04/docs/README.md",
+    "bytes": 10929,
+    "sha256": "17cd780dd2210bab4c5d671f6ae2d6e894ead17bedbc2b427cbffb98a7b98731",
+    "downloaded_utc": "2026-12-13T18:23:34+00:00",
+    "scenario": "S04",
+    "capture": 45,
+    "kind": "documentation"
+  },
+  "S04/docs/README.html": {
+    "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-45/README.html",
+    "path": "data/raw/S04/docs/README.html",
+    "bytes": 12028,
+    "sha256": "88e684ca848830eb3ffef3d0759277d165705302fa61ea4466cbd52080852c20",
+    "downloaded_utc": "2026-12-13T18:23:35+00:00",
+    "scenario": "S04",
+    "capture": 45,
+    "kind": "documentation"
+  },
+  "S05/capture20110815-2.binetflow": {
+    "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-46/detailed-bidirectional-flow-labels/capture20110815-2.binetflow",
+    "path": "data/raw/S05/capture20110815-2.binetflow",
+    "bytes": 17766203,
+    "sha256": "ef5c9ed6895d4ca5aec723449dae30054ccd1f6b091713a52ffcb681ff78a02c",
+    "downloaded_utc": "2026-12-13T18:23:47+00:00",
+    "scenario": "S05",
+    "capture": 46,
+    "kind": "binetflow"
+  },
+  "S05/docs/README.md": {
+    "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-46/README.md",
+    "path": "data/raw/S05/docs/README.md",
+    "bytes": 4580,
+    "sha256": "ce95fb1e2127a3887acb2157ba74bef6ca82341089682739dda76cd0262f9458",
+    "downloaded_utc": "2026-12-13T18:23:48+00:00",
+    "scenario": "S05",
+    "capture": 46,
+    "kind": "documentation"
+  },
+  "S05/docs/README.html": {
+    "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-46/README.html",
+    "path": "data/raw/S05/docs/README.html",
+    "bytes": 5420,
+    "sha256": "f38468804bbb096d32ddae991134874ca4ce11166192ee746b0274f4fc2ea7f6",
+    "downloaded_utc": "2026-12-13T18:23:49+00:00",
+    "scenario": "S05",
+    "capture": 46,
+    "kind": "documentation"
+  },
+  "S06/capture20110816.binetflow": {
+    "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-47/detailed-bidirectional-flow-labels/capture20110816.binetflow",
+    "path": "data/raw/S06/capture20110816.binetflow",
+    "bytes": 76780048,
+    "sha256": "801800eeda9a5a44868b1e3e492f93dc6d52b5d14566c1d8431c9e85d0d2adaa",
+    "downloaded_utc": "2026-12-13T18:24:03+00:00",
+    "scenario": "S06",
+    "capture": 47,
+    "kind": "binetflow"
+  },
+  "S06/docs/README.md": {
+    "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-47/README.md",
+    "path": "data/raw/S06/docs/README.md",
+    "bytes": 4537,
+    "sha256": "1a381bedb0321c81e0d7963bcd0e0cd9436700bcf12e491da00161d4f4185644",
+    "downloaded_utc": "2026-12-13T18:24:04+00:00",
+    "scenario": "S06",
+    "capture": 47,
+    "kind": "documentation"
+  },
+  "S06/docs/README.html": {
+    "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-47/README.html",
+    "path": "data/raw/S06/docs/README.html",
+    "bytes": 5352,
+    "sha256": "028e7758f42c79661c323f7162fcd1362d3c0db89f3788e848ed1fe63a21b0ac",
+    "downloaded_utc": "2026-12-13T18:24:05+00:00",
+    "scenario": "S06",
+    "capture": 47,
+    "kind": "documentation"
+  },
+  "S07/capture20110816-2.binetflow": {
+    "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-48/detailed-bidirectional-flow-labels/capture20110816-2.binetflow",
+    "path": "data/raw/S07/capture20110816-2.binetflow",
+    "bytes": 15630512,
+    "sha256": "df0b5338190b967bd340a0d6c1bb3c34d1bbfb4b7ffa764c2dd26f77f1a26680",
+    "downloaded_utc": "2026-12-13T18:24:09+00:00",
+    "scenario": "S07",
+    "capture": 48,
+    "kind": "binetflow"
+  },
+  "S07/docs/README.md": {
+    "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-48/README.md",
+    "path": "data/raw/S07/docs/README.md",
+    "bytes": 5373,
+    "sha256": "5ce46cac4acedf167ca3834461c40747f31f5a259384c7d2f12d6596006c322f",
+    "downloaded_utc": "2026-12-13T18:24:11+00:00",
+    "scenario": "S07",
+    "capture": 48,
+    "kind": "documentation"
+  },
+  "S07/docs/README.html": {
+    "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-48/README.html",
+    "path": "data/raw/S07/docs/README.html",
+    "bytes": 6092,
+    "sha256": "b44d0eff1cbf8bb31c0664840a65eb4f345ac42c8fd4423ed2940707ac0ffd83",
+    "downloaded_utc": "2026-12-13T18:24:12+00:00",
+    "scenario": "S07",
+    "capture": 48,
+    "kind": "documentation"
+  },
+  "S09/capture20110817.binetflow": {
+    "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-50/detailed-bidirectional-flow-labels/capture20110817.binetflow",
+    "path": "data/raw/S09/capture20110817.binetflow",
+    "bytes": 285841002,
+    "sha256": "c8de257b6207ec3624467da62e91841073256fbdad5434db5eb5667588178bab",
+    "downloaded_utc": "2026-12-13T18:24:38+00:00",
+    "scenario": "S09",
+    "capture": 50,
+    "kind": "binetflow"
+  },
+  "S09/docs/README.md": {
+    "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-50/README.md",
+    "path": "data/raw/S09/docs/README.md",
+    "bytes": 8812,
+    "sha256": "d582bbeb6d7aa73c25cb48d11b67494d21708d2c9a10949514b30c7ee4ed1ae5",
+    "downloaded_utc": "2026-12-13T18:24:39+00:00",
+    "scenario": "S09",
+    "capture": 50,
+    "kind": "documentation"
+  },
+  "S09/docs/README.html": {
+    "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-50/README.html",
+    "path": "data/raw/S09/docs/README.html",
+    "bytes": 11335,
+    "sha256": "0a9dd229e40d14311eda8ebb0e303af77d9d6cb027beb8ab446ea789bbb74785",
+    "downloaded_utc": "2026-12-13T18:24:40+00:00",
+    "scenario": "S09",
+    "capture": 50,
+    "kind": "documentation"
+  },
+  "S10/capture20110818.binetflow": {
+    "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-51/detailed-bidirectional-flow-labels/capture20110818.binetflow",
+    "path": "data/raw/S10/capture20110818.binetflow",
+    "bytes": 179074339,
+    "sha256": "840a7030d57cb965a4e6e19c61e89b20647a4aefe5608c2da90623710e7cd74f",
+    "downloaded_utc": "2026-12-13T18:25:22+00:00",
+    "scenario": "S10",
+    "capture": 51,
+    "kind": "binetflow"
+  },
+  "S10/docs/README.md": {
+    "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-51/README.md",
+    "path": "data/raw/S10/docs/README.md",
+    "bytes": 12762,
+    "sha256": "8b4cb5ff913d83b1892540c1dda554c3f0eb52bdfe0e22a2b541782e84003b39",
+    "downloaded_utc": "2026-12-13T18:25:24+00:00",
+    "scenario": "S10",
+    "capture": 51,
+    "kind": "documentation"
+  },
+  "S10/docs/README.html": {
+    "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-51/README.html",
+    "path": "data/raw/S10/docs/README.html",
+    "bytes": 17325,
+    "sha256": "7a38269a5f2b043255f7816a7905409f3a19d4a9c1b6ba67fd31fa450fc7fad4",
+    "downloaded_utc": "2026-12-13T18:25:24+00:00",
+    "scenario": "S10",
+    "capture": 51,
+    "kind": "documentation"
+  },
+  "S11/capture20110818-2.binetflow": {
+    "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-52/detailed-bidirectional-flow-labels/capture20110818-2.binetflow",
+    "path": "data/raw/S11/capture20110818-2.binetflow",
+    "bytes": 14596615,
+    "sha256": "cee542d4b5efe4fa1cd59b87ece5aaea9a13d8f0abe56cd07cee31590736428c",
+    "downloaded_utc": "2026-12-13T18:25:38+00:00",
+    "scenario": "S11",
+    "capture": 52,
+    "kind": "binetflow"
+  },
+  "S11/docs/README.md": {
+    "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-52/README.md",
+    "path": "data/raw/S11/docs/README.md",
+    "bytes": 5339,
+    "sha256": "30c5d50675523038b49f812071d9940b27add56b953c4af92d19bd5aca7aa876",
+    "downloaded_utc": "2026-12-13T18:25:39+00:00",
+    "scenario": "S11",
+    "capture": 52,
+    "kind": "documentation"
+  },
+  "S11/docs/README.html": {
+    "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-52/README.html",
+    "path": "data/raw/S11/docs/README.html",
+    "bytes": 6514,
+    "sha256": "15205b04b7a72c4b85d3068d5c8a79a126d6f88a64ecbb5e3e0f65e180c935f1",
+    "downloaded_utc": "2026-12-13T18:25:40+00:00",
+    "scenario": "S11",
+    "capture": 52,
+    "kind": "documentation"
+  },
+  "S12/capture20110819.binetflow": {
+    "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-53/detailed-bidirectional-flow-labels/capture20110819.binetflow",
+    "path": "data/raw/S12/capture20110819.binetflow",
+    "bytes": 44718958,
+    "sha256": "1098f0addacedc321c7baefad63ef0d9a0f26630d0155087d37e8da770dd9f2e",
+    "downloaded_utc": "2026-12-13T18:26:02+00:00",
+    "scenario": "S12",
+    "capture": 53,
+    "kind": "binetflow"
+  },
+  "S12/docs/README.md": {
+    "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-53/README.md",
+    "path": "data/raw/S12/docs/README.md",
+    "bytes": 8611,
+    "sha256": "c63fefb0dea285ba975b29949e2d888869ed6f3387ef00ef47dc19822eb63461",
+    "downloaded_utc": "2026-12-13T18:26:03+00:00",
+    "scenario": "S12",
+    "capture": 53,
+    "kind": "documentation"
+  },
+  "S12/docs/README.html": {
+    "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-53/README.html",
+    "path": "data/raw/S12/docs/README.html",
+    "bytes": 9655,
+    "sha256": "fe13928352a86a43cd63086a2b85e175391725aee549740966f7c0f7d8824a48",
+    "downloaded_utc": "2026-12-13T18:26:04+00:00",
+    "scenario": "S12",
+    "capture": 53,
+    "kind": "documentation"
+  },
+  "S13/capture20110815-3.binetflow": {
+    "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-54/detailed-bidirectional-flow-labels/capture20110815-3.binetflow",
+    "path": "data/raw/S13/capture20110815-3.binetflow",
+    "bytes": 262668288,
+    "sha256": "d1d8aaea885870c64615261bd78ebf569e7d5b41adab2a6f3008702f4ded4503",
+    "downloaded_utc": "2026-12-13T18:26:50+00:00",
+    "scenario": "S13",
+    "capture": 54,
+    "kind": "binetflow"
+  },
+  "S13/docs/README.md": {
+    "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-54/README.md",
+    "path": "data/raw/S13/docs/README.md",
+    "bytes": 4986,
+    "sha256": "27672da6bd20dbd20585f0c291baf42d14510a81cb8e9375933dc2fcfccff7e3",
+    "downloaded_utc": "2026-12-13T18:26:51+00:00",
+    "scenario": "S13",
+    "capture": 54,
+    "kind": "documentation"
+  },
+  "S13/docs/README.html": {
+    "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-54/README.html",
+    "path": "data/raw/S13/docs/README.html",
+    "bytes": 5843,
+    "sha256": "ccf5e92aba71fa47c99ba2bf50a7e18e0b58333eea095d51ff38d92e4062425c",
+    "downloaded_utc": "2026-12-13T18:26:52+00:00",
+    "scenario": "S13",
+    "capture": 54,
+    "kind": "documentation"
+  }
+}

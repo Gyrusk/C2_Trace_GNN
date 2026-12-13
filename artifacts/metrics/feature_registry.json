@@ -1,0 +1,132 @@
+[
+  {
+    "name": "out_cnt_5m",
+    "group": "volume",
+    "def": "log1p(# outgoing flows in last 5 min)"
+  },
+  {
+    "name": "out_cnt_60m",
+    "group": "volume",
+    "def": "log1p(# outgoing flows in last 60 min)"
+  },
+  {
+    "name": "in_cnt_5m",
+    "group": "volume",
+    "def": "log1p(# incoming flows in last 5 min)"
+  },
+  {
+    "name": "in_cnt_60m",
+    "group": "volume",
+    "def": "log1p(# incoming flows in last 60 min)"
+  },
+  {
+    "name": "out_bytes_5m",
+    "group": "volume",
+    "def": "log1p(total bytes of outgoing flows, 5 min)"
+  },
+  {
+    "name": "out_bytes_60m",
+    "group": "volume",
+    "def": "log1p(total bytes of outgoing flows, 60 min)"
+  },
+  {
+    "name": "out_pkts_60m",
+    "group": "volume",
+    "def": "log1p(total packets of outgoing flows, 60 min)"
+  },
+  {
+    "name": "mean_dur_60m",
+    "group": "volume",
+    "def": "log1p(mean duration of outgoing flows, 60 min)"
+  },
+  {
+    "name": "bytes_per_pkt_60m",
+    "group": "volume",
+    "def": "log1p(out bytes / out packets, 60 min)"
+  },
+  {
+    "name": "noreply_frac_60m",
+    "group": "volume",
+    "def": "fraction of outgoing flows with 0 destination bytes, 60 min"
+  },
+  {
+    "name": "udp_frac_60m",
+    "group": "volume",
+    "def": "fraction of outgoing flows that are UDP, 60 min"
+  },
+  {
+    "name": "icmp_frac_60m",
+    "group": "volume",
+    "def": "fraction of outgoing flows that are ICMP, 60 min"
+  },
+  {
+    "name": "distinct_dst_5m",
+    "group": "destination",
+    "def": "log1p(# distinct destinations, 5 min)"
+  },
+  {
+    "name": "distinct_dst_60m",
+    "group": "destination",
+    "def": "log1p(# distinct destinations, 60 min)"
+  },
+  {
+    "name": "distinct_dport_60m",
+    "group": "destination",
+    "def": "log1p(# distinct destination ports, 60 min)"
+  },
+  {
+    "name": "dst_diversity_60m",
+    "group": "destination",
+    "def": "distinct destinations / outgoing flows, 60 min"
+  },
+  {
+    "name": "cum_out_cnt",
+    "group": "history",
+    "def": "log1p(# outgoing flows since scenario start)"
+  },
+  {
+    "name": "cum_distinct_dst",
+    "group": "history",
+    "def": "log1p(# distinct destinations since scenario start)"
+  },
+  {
+    "name": "time_since_last_out",
+    "group": "history",
+    "def": "log1p(seconds since previous outgoing flow)"
+  },
+  {
+    "name": "freq_change",
+    "group": "history",
+    "def": "log((out_5m+1)/(out_60m/12+1)): recent vs hourly rate"
+  },
+  {
+    "name": "iat_mean_60m",
+    "group": "beacon",
+    "def": "log1p(mean inter-arrival of outgoing flows, 60 min)"
+  },
+  {
+    "name": "iat_cv_60m",
+    "group": "beacon",
+    "def": "std/mean of outgoing inter-arrival times, 60 min"
+  },
+  {
+    "name": "top_dst_share_60m",
+    "group": "beacon",
+    "def": "share of outgoing flows to the most-contacted destination, 60 min"
+  },
+  {
+    "name": "top_dst_cnt_60m",
+    "group": "beacon",
+    "def": "log1p(# flows to the most-contacted destination, 60 min)"
+  },
+  {
+    "name": "top_dst_iat_cv_60m",
+    "group": "beacon",
+    "def": "CV of intervals between contacts to the top destination (periodicity), 60 min"
+  },
+  {
+    "name": "repeat_dst_frac_60m",
+    "group": "beacon",
+    "def": "share of outgoing flows to destinations contacted >= 3 times, 60 min"
+  }
+]

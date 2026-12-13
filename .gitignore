@@ -1,0 +1,24 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+frontend/dist/
+
+# large data and model artefacts (reproducible from scripts)
+data/downloads/
+data/raw/
+data/processed/
+data/demo/
+artifacts/checkpoints/
+artifacts/predictions/
+artifacts/demo_cache/
+artifacts/preprocessors/
+artifacts/*.log
+*.part
+*.parquet
+*.db
+*.sqlite
+
+# keep manifests, metrics JSON and configs under version control
+!data/manifests/

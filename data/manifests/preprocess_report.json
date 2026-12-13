@@ -1,0 +1,303 @@
+{
+  "S08": {
+    "scenario": "S08",
+    "original_records": 2954230,
+    "retained_events": 2954004,
+    "removed": {
+      "bad_time": 0,
+      "bad_numeric": 0,
+      "non_ipv4": 226,
+      "duplicate": 0
+    },
+    "nodes": 383764,
+    "roles": {
+      "unlabelled": 383756,
+      "normal_server": 4,
+      "normal_ws": 3,
+      "infected": 1
+    },
+    "botnet_flows": 6127,
+    "cc_flows": 1074,
+    "start_ts": 1313504335.915801,
+    "end_ts": 1313574431.3713539,
+    "seconds": 4.0
+  },
+  "S01": {
+    "scenario": "S01",
+    "original_records": 2824636,
+    "retained_events": 2824549,
+    "removed": {
+      "bad_time": 0,
+      "bad_numeric": 0,
+      "non_ipv4": 87,
+      "duplicate": 0
+    },
+    "nodes": 607534,
+    "roles": {
+      "unlabelled": 607527,
+      "normal_server": 3,
+      "normal_ws": 3,
+      "infected": 1
+    },
+    "botnet_flows": 40961,
+    "cc_flows": 341,
+    "start_ts": 1312969613.049726,
+    "end_ts": 1312991647.3744178,
+    "seconds": 4.8
+  },
+  "S02": {
+    "scenario": "S02",
+    "original_records": 1808122,
+    "retained_events": 1808062,
+    "removed": {
+      "bad_time": 0,
+      "bad_numeric": 0,
+      "non_ipv4": 60,
+      "duplicate": 0
+    },
+    "nodes": 442448,
+    "roles": {
+      "unlabelled": 442442,
+      "normal_server": 3,
+      "normal_ws": 2,
+      "infected": 1
+    },
+    "botnet_flows": 20941,
+    "cc_flows": 673,
+    "start_ts": 1313056175.7220378,
+    "end_ts": 1313071271.283208,
+    "seconds": 3.4
+  },
+  "S03": {
+    "scenario": "S03",
+    "original_records": 4710638,
+    "retained_events": 4709842,
+    "removed": {
+      "bad_time": 0,
+      "bad_numeric": 0,
+      "non_ipv4": 796,
+      "duplicate": 0
+    },
+    "nodes": 434947,
+    "roles": {
+      "normal_server": 3,
+      "unlabelled": 434939,
+      "normal_ws": 3,
+      "infected": 1,
+      "botnet_peer_external": 1
+    },
+    "botnet_flows": 26822,
+    "cc_flows": 63,
+    "start_ts": 1313162641.186765,
+    "end_ts": 1313403206.441716,
+    "seconds": 5.4
+  },
+  "S04": {
+    "scenario": "S04",
+    "original_records": 1121076,
+    "retained_events": 1121026,
+    "removed": {
+      "bad_time": 0,
+      "bad_numeric": 0,
+      "non_ipv4": 50,
+      "duplicate": 0
+    },
+    "nodes": 186229,
+    "roles": {
+      "normal_server": 3,
+      "unlabelled": 186222,
+      "infected": 1,
+      "normal_ws": 3
+    },
+    "botnet_flows": 2580,
+    "cc_flows": 52,
+    "start_ts": 1313406005.70767,
+    "end_ts": 1313421079.2126338,
+    "seconds": 1.8
+  },
+  "S05": {
+    "scenario": "S05",
+    "original_records": 129832,
+    "retained_events": 129819,
+    "removed": {
+      "bad_time": 0,
+      "bad_numeric": 0,
+      "non_ipv4": 13,
+      "duplicate": 0
+    },
+    "nodes": 41642,
+    "roles": {
+      "normal_server": 3,
+      "unlabelled": 41635,
+      "normal_ws": 3,
+      "infected": 1
+    },
+    "botnet_flows": 901,
+    "cc_flows": 24,
+    "start_ts": 1313426600.953947,
+    "end_ts": 1313428406.8174531,
+    "seconds": 0.3
+  },
+  "S06": {
+    "scenario": "S06",
+    "original_records": 558919,
+    "retained_events": 558891,
+    "removed": {
+      "bad_time": 0,
+      "bad_numeric": 0,
+      "non_ipv4": 28,
+      "duplicate": 0
+    },
+    "nodes": 107325,
+    "roles": {
+      "unlabelled": 107318,
+      "normal_server": 3,
+      "normal_ws": 3,
+      "infected": 1
+    },
+    "botnet_flows": 4630,
+    "cc_flows": 199,
+    "start_ts": 1313488906.977298,
+    "end_ts": 1313496656.844657,
+    "seconds": 0.9
+  },
+  "S07": {
+    "scenario": "S07",
+    "original_records": 114077,
+    "retained_events": 114068,
+    "removed": {
+      "bad_time": 0,
+      "bad_numeric": 0,
+      "non_ipv4": 9,
+      "duplicate": 0
+    },
+    "nodes": 38192,
+    "roles": {
+      "normal_server": 2,
+      "unlabelled": 38186,
+      "normal_ws": 3,
+      "infected": 1
+    },
+    "botnet_flows": 63,
+    "cc_flows": 26,
+    "start_ts": 1313502684.072903,
+    "end_ts": 1313503961.5227969,
+    "seconds": 0.3
+  },
+  "S09": {
+    "scenario": "S09",
+    "original_records": 2087508,
+    "retained_events": 2087439,
+    "removed": {
+      "bad_time": 0,
+      "bad_numeric": 0,
+      "non_ipv4": 69,
+      "duplicate": 0
+    },
+    "nodes": 367239,
+    "roles": {
+      "unlabelled": 367222,
+      "normal_server": 4,
+      "normal_ws": 3,
+      "infected": 10
+    },
+    "botnet_flows": 184987,
+    "cc_flows": 2973,
+    "start_ts": 1313582461.7864177,
+    "end_ts": 1313601133.908799,
+    "seconds": 3.2
+  },
+  "S10": {
+    "scenario": "S10",
+    "original_records": 1309791,
+    "retained_events": 1309737,
+    "removed": {
+      "bad_time": 0,
+      "bad_numeric": 0,
+      "non_ipv4": 54,
+      "duplicate": 0
+    },
+    "nodes": 197806,
+    "roles": {
+      "unlabelled": 197789,
+      "normal_server": 4,
+      "normal_ws": 3,
+      "infected": 10
+    },
+    "botnet_flows": 106352,
+    "cc_flows": 33,
+    "start_ts": 1313662753.331008,
+    "end_ts": 1313679899.744914,
+    "seconds": 1.8
+  },
+  "S11": {
+    "scenario": "S11",
+    "original_records": 107251,
+    "retained_events": 107234,
+    "removed": {
+      "bad_time": 0,
+      "bad_numeric": 0,
+      "non_ipv4": 17,
+      "duplicate": 0
+    },
+    "nodes": 41910,
+    "roles": {
+      "unlabelled": 41901,
+      "normal_server": 3,
+      "normal_ws": 3,
+      "infected": 3
+    },
+    "botnet_flows": 8164,
+    "cc_flows": 2,
+    "start_ts": 1313681975.122037,
+    "end_ts": 1313682946.380187,
+    "seconds": 0.3
+  },
+  "S12": {
+    "scenario": "S12",
+    "original_records": 325471,
+    "retained_events": 325454,
+    "removed": {
+      "bad_time": 0,
+      "bad_numeric": 0,
+      "non_ipv4": 17,
+      "duplicate": 0
+    },
+    "nodes": 94419,
+    "roles": {
+      "unlabelled": 94404,
+      "normal_ws": 3,
+      "normal_server": 3,
+      "infected": 3,
+      "botnet_peer_external": 6
+    },
+    "botnet_flows": 2168,
+    "cc_flows": 25,
+    "start_ts": 1313749931.294683,
+    "end_ts": 1313754343.6517549,
+    "seconds": 0.8
+  },
+  "S13": {
+    "scenario": "S13",
+    "original_records": 1925149,
+    "retained_events": 1924957,
+    "removed": {
+      "bad_time": 0,
+      "bad_numeric": 0,
+      "non_ipv4": 192,
+      "duplicate": 0
+    },
+    "nodes": 315749,
+    "roles": {
+      "unlabelled": 315742,
+      "normal_server": 3,
+      "normal_ws": 3,
+      "infected": 1
+    },
+    "botnet_flows": 40003,
+    "cc_flows": 536,
+    "start_ts": 1313428420.473116,
+    "end_ts": 1313487360.810412,
+    "seconds": 2.8
+  }
+}

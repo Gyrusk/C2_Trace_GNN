@@ -1,0 +1,39 @@
+# CTU-13 dataset configuration.
+# Scenario ids S01..S13 map to the official capture numbers 42..54
+# (CTU-13 scenario n == CTU-Malware-Capture-Botnet-(41+n)).
+source:
+  base_url: https://mcfp.felk.cvut.cz/publicDatasets/
+  archive_url: https://mcfp.felk.cvut.cz/publicDatasets/CTU-13-Dataset/CTU-13-Dataset.tar.bz2
+  documentation: https://www.stratosphereips.org/datasets-ctu13
+  licence: CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/)
+  # Default mode downloads only the official labelled bidirectional flow files
+  # and README text per scenario. It never touches malware executables or pcaps.
+  default_mode: scenario
+  flow_subdir: detailed-bidirectional-flow-labels/
+  doc_files: [README.md, README.html]
+
+# Family mapping. Verified against the per-capture README files after download
+# (see data/manifests/family_verification.json).
+scenarios:
+  S01: {capture: 42, family: Neris}
+  S02: {capture: 43, family: Neris}
+  S03: {capture: 44, family: Rbot}
+  S04: {capture: 45, family: Rbot}
+  S05: {capture: 46, family: Virut}
+  S06: {capture: 47, family: DonBot/Menti, note: "Original CTU-13 table names the bot 'Menti'; capture documentation refers to it as DonBot. Both names are kept."}
+  S07: {capture: 48, family: Sogou, auxiliary: true}
+  S08: {capture: 49, family: Murlo}
+  S09: {capture: 50, family: Neris}
+  S10: {capture: 51, family: Rbot}
+  S11: {capture: 52, family: Rbot}
+  S12: {capture: 53, family: NSIS.ay}
+  S13: {capture: 54, family: Virut}
+
+families:
+  Neris: [S01, S02, S09]
+  Rbot: [S03, S04, S10, S11]
+  Virut: [S05, S13]
+  DonBot/Menti: [S06]
+  Murlo: [S08]
+  NSIS.ay: [S12]
+  Sogou: [S07]   # auxiliary stress test only; excluded from main LOFO

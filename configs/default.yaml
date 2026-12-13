@@ -1,0 +1,41 @@
+seed: 1337
+
+checkpoints:
+  # A checkpoint is (eligible host, t) on a fixed grid every `interval_s` seconds from the
+  # scenario start, created only if the host has >= 1 event with avail_ts in (t - interval_s, t].
+  interval_s: 120
+  eligible_roles: [infected, normal_ws]
+  # Label: 1 for an infected host once t >= its first From-Botnet flow avail_ts (reference onset);
+  # 0 for normal workstations; infected-host checkpoints before onset are excluded (-1).
+
+host_features:
+  short_window_s: 300
+  long_window_s: 3600
+
+tgn:
+  memory_dim: 100
+  time_dim: 32
+  embedding_dim: 100
+  neighbours: 15
+  mlp_hidden: 64
+  dropout: 0.2
+  lr: 0.001
+  weight_decay: 0.00001
+  event_batch: 20000      # events per memory-update sub-batch inside a checkpoint window
+  epochs: 12
+  patience: 3
+  loss: bce               # bce | focal
+  focal_gamma: 2.0
+  use_time_encoding: true
+  use_edge_features: true
+  use_memory: true
+  use_host_features: true
+  drop_feature_groups: [] # e.g. [beacon] for the beacon-timing ablation
+
+calibration:
+  # Malicious (upper) threshold: lowest threshold whose validation NORMAL-HOST false-positive
+  # count <= max_val_fp_hosts AND checkpoint FPR <= upper_ckpt_fpr.
+  max_val_fp_hosts: 0
+  upper_ckpt_fpr: 0.001
+  # Suspicious (lower) threshold: lowest threshold with validation checkpoint FPR <= lower_ckpt_fpr.
+  lower_ckpt_fpr: 0.02

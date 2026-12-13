@@ -1,0 +1,145 @@
+{
+  "S08": {
+    "checkpoints": 1654,
+    "positive": 561,
+    "negative": 1093,
+    "excluded_pre_onset": 0,
+    "hosts": {
+      "infected": 1,
+      "normal_ws": 3
+    },
+    "seconds": 0.4
+  },
+  "S01": {
+    "checkpoints": 617,
+    "positive": 146,
+    "negative": 468,
+    "excluded_pre_onset": 3,
+    "hosts": {
+      "normal_ws": 3,
+      "infected": 1
+    },
+    "seconds": 0.3
+  },
+  "S02": {
+    "checkpoints": 283,
+    "positive": 105,
+    "negative": 178,
+    "excluded_pre_onset": 0,
+    "hosts": {
+      "normal_ws": 2,
+      "infected": 1
+    },
+    "seconds": 0.1
+  },
+  "S03": {
+    "checkpoints": 3430,
+    "positive": 798,
+    "negative": 2628,
+    "excluded_pre_onset": 4,
+    "hosts": {
+      "infected": 1,
+      "normal_ws": 3
+    },
+    "seconds": 0.6
+  },
+  "S04": {
+    "checkpoints": 410,
+    "positive": 75,
+    "negative": 335,
+    "excluded_pre_onset": 0,
+    "hosts": {
+      "normal_ws": 3,
+      "infected": 1
+    },
+    "seconds": 0.1
+  },
+  "S05": {
+    "checkpoints": 54,
+    "positive": 12,
+    "negative": 41,
+    "excluded_pre_onset": 1,
+    "hosts": {
+      "infected": 1,
+      "normal_ws": 3
+    },
+    "seconds": 0.1
+  },
+  "S06": {
+    "checkpoints": 205,
+    "positive": 63,
+    "negative": 142,
+    "excluded_pre_onset": 0,
+    "hosts": {
+      "normal_ws": 3,
+      "infected": 1
+    },
+    "seconds": 0.1
+  },
+  "S07": {
+    "checkpoints": 36,
+    "positive": 6,
+    "negative": 30,
+    "excluded_pre_onset": 0,
+    "hosts": {
+      "normal_ws": 3,
+      "infected": 1
+    },
+    "seconds": 0.0
+  },
+  "S09": {
+    "checkpoints": 1213,
+    "positive": 806,
+    "negative": 396,
+    "excluded_pre_onset": 11,
+    "hosts": {
+      "normal_ws": 3,
+      "infected": 10
+    },
+    "seconds": 0.4
+  },
+  "S10": {
+    "checkpoints": 649,
+    "positive": 297,
+    "negative": 350,
+    "excluded_pre_onset": 2,
+    "hosts": {
+      "infected": 10,
+      "normal_ws": 3
+    },
+    "seconds": 0.2
+  },
+  "S11": {
+    "checkpoints": 31,
+    "positive": 7,
+    "negative": 20,
+    "excluded_pre_onset": 4,
+    "hosts": {
+      "normal_ws": 3,
+      "infected": 3
+    },
+    "seconds": 0.0
+  },
+  "S12": {
+    "checkpoints": 198,
+    "positive": 91,
+    "negative": 102,
+    "excluded_pre_onset": 5,
+    "hosts": {
+      "infected": 3,
+      "normal_ws": 3
+    },
+    "seconds": 0.1
+  },
+  "S13": {
+    "checkpoints": 1152,
+    "positive": 490,
+    "negative": 661,
+    "excluded_pre_onset": 1,
+    "hosts": {
+      "normal_ws": 3,
+      "infected": 1
+    },
+    "seconds": 0.3
+  }
+}

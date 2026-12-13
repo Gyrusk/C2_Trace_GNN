@@ -1,0 +1,28 @@
+# All evaluation configurations. Validation is scenario-separated inside the non-test pool.
+# S07 (Sogou) is auxiliary: never in train / val / calibration of any configuration.
+auxiliary: [S07]
+
+config_a:
+  description: "Main split. Test = S03,S04,S05,S10,S11,S12,S13; pool = S01,S02,S06,S08,S09."
+  unseen_family: false   # stated as a scenario split; see docs/DATA.md for which families overlap
+  train: [S01, S06, S09]
+  val: [S02, S08]
+  test: [S03, S04, S05, S10, S11, S12, S13]
+
+config_b:
+  description: "Reverse of Config A (split-sensitivity check)."
+  unseen_family: false
+  train: [S03, S05, S10, S11, S13]
+  val: [S04, S12]
+  test: [S01, S02, S06, S08, S09]
+
+lofo:
+  description: "Leave-one-family-out. Held-out family absent from train, val and calibration."
+  unseen_family: true
+  folds:
+    Neris:        {test: [S01, S02, S09],      val: [S04, S08], train: [S03, S05, S06, S10, S11, S12, S13]}
+    Rbot:         {test: [S03, S04, S10, S11], val: [S02, S12], train: [S01, S05, S06, S08, S09, S13]}
+    Virut:        {test: [S05, S13],           val: [S02, S04], train: [S01, S03, S06, S08, S09, S10, S11, S12]}
+    DonBot/Menti: {test: [S06],                val: [S02, S04], train: [S01, S03, S05, S08, S09, S10, S11, S12, S13]}
+    Murlo:        {test: [S08],                val: [S02, S04], train: [S01, S03, S05, S06, S09, S10, S11, S12, S13]}
+    NSIS.ay:      {test: [S12],                val: [S02, S04], train: [S01, S03, S05, S06, S08, S09, S10, S11, S13]}
