@@ -52,7 +52,7 @@ After `prepare_demo.py` restart the backend so it reloads predictions.
 - [x] M6 Investigation module (`ml/investigation/investigate.py`).
 - [x] M7 FastAPI backend (`backend/`), all spec endpoints. Tag `backend-ready`.
 - [x] M8 React frontend, 7 pages, builds clean. Tag `frontend-ready`.
-- [~] M9 Integration: 25 pytest tests pass (extraction, splits, metrics, feature causality, API anonymisation/validation); Playwright 36/36 at 1366×768, 1600×900, 1920×1080, 390×844 (screenshots in `frontend/test-results/shots/`); `run.ps1/sh`, `setup.ps1/sh` written. **Pending:** docs (README, DESIGN, MODEL, INVESTIGATION, demo guide), fresh-inference test, final tags `tgn-ready`, `evaluation-ready`, `demo-ready`.
+- [~] M9 Integration: 25 pytest tests pass (extraction, splits, metrics, feature causality, API anonymisation/validation); Playwright 36/36 at 1366×768, 1600×900, 1920×1080, 390×844 (screenshots in `frontend/test-results/shots/`); `run.ps1/sh`, `setup.ps1/sh` written. Docs written (README, DESIGN, docs/MODEL, docs/INVESTIGATION, docs/DEMO_GUIDE). `tests/test_fresh_inference.py`: fresh replay reproduces stored Neris-fold scores (atol 1e-3). Demo fresh mode verified via API (S01, 184,889 events replayed on CUDA in 3.2 s). **Pending:** final results refresh after the chained background run (graph baselines → ablations → evaluate → prepare_demo, logs `artifacts/experiments_graph.log`, `artifacts/ablations.log`), backend restart, Playwright rerun, tags `tgn-ready`, `evaluation-ready`, `demo-ready`.
 
 ## Results so far (genuine; full tables in artifacts/runs/*/evaluation.json)
 Config A test (20 infected / 21 normal hosts), Malicious tier:

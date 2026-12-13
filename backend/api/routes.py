@@ -298,13 +298,18 @@ def demo_run(req: DemoRun):
     results = {}
     for m in req.models:
         p = store.predictions(m)
-        if p is None:
+        fresh = req.mode == "fresh" and m == "tgn"
+        if p is None and not fresh:
             results[m] = {"status": "unavailable"}
             continue
-        if req.mode == "fresh" and m == "tgn":
+        if fresh:
             from backend.services.inference import fresh_scores
             stage("Retrieving temporal host representations (fresh replay from scenario start)")
-            fr = fresh_scores(sid, end)
+            try:
+                fr = fresh_scores(sid, end)
+            except (FileNotFoundError, ValueError) as e:
+                results[m] = {"status": "unavailable", "message": str(e)}
+                continue
             sc = pl.DataFrame(fr["rows"]) if fr["rows"] else pl.DataFrame({"node_id": [], "t": [], "logit": []})
             lo, hi = fr["thresholds"]["lower_logit"], fr["thresholds"]["upper_logit"]
             src_info = {"mode": "fresh", "seconds": fr["seconds"], "events_replayed": fr["events_replayed"],
