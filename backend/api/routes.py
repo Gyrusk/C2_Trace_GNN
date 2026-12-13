@@ -105,6 +105,7 @@ def models():
 def graph(scenario: str, t_from: float | None = None, t_to: float | None = None,
           max_nodes: int = Query(120, ge=10, le=400), model: ModelName | None = None):
     sid = need_scenario(scenario)
+    model = model or store.default_model()
     t0, t1 = store.scenario_bounds(sid)
     t_from = t0 if t_from is None else max(t0, t_from)
     t_to = t1 if t_to is None else min(t1, t_to)

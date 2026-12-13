@@ -1,7 +1,7 @@
 import { ArrowRight } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { fmtDur, fmtN, fmtP, fmt3, useApi, type GraphResp, type HostDetail, type HostTimeline } from '../api/client'
+import { fmtDur, fmtN, fmtP, fmt3, MODEL_LABEL, useApi, type GraphResp, type HostDetail, type HostTimeline } from '../api/client'
 import { ActivityBars, ScoreChart } from '../charts/Charts'
 import { ErrorBox, Loading, Panel, Stat, TierTag, TruthTag, useUi } from '../components/common'
 import NetworkGraph from '../graph/NetworkGraph'
@@ -53,6 +53,7 @@ export default function Overview() {
             <span className="legend-i"><span className="dot" />internal</span>
             <span className="legend-i"><span className="dot" style={{ background: '#B7C0B9' }} />external</span>
             <label className="legend-i"><input type="checkbox" checked={showTruth} onChange={e => setShowTruth(e.target.checked)} /> show ground truth (●)</label>
+            {g.data?.model && <span className="legend-i muted">tiers: {MODEL_LABEL[g.data.model] ?? g.data.model}, held-out</span>}
           </div>
           {sel && <Inspector id={sel} scored={!!scoredSel?.scored} />}
         </section>

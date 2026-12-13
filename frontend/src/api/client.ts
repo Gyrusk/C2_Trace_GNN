@@ -34,7 +34,7 @@ export interface Scenario { id: string; capture: number; family: string; auxilia
   duration_s: number; records: number; unique_hosts: number; scored_hosts: number }
 export interface GNode { id: string; internal: boolean; flows: number; scored: boolean; tier: Tier | null; max_logit: number | null; ground_truth: string }
 export interface GEdge { source: string; target: string; flows: number; bytes: number; recent: number[] }
-export interface GraphResp { scenario: string; t_from: number; t_to: number; scenario_start: number; scenario_end: number; nodes: GNode[]; edges: GEdge[]; note: string }
+export interface GraphResp { scenario: string; t_from: number; t_to: number; scenario_start: number; scenario_end: number; nodes: GNode[]; edges: GEdge[]; note: string; model: string }
 export interface HostItem { id: string; connections: number; distinct_destinations: number; last_seen: number; first_seen: number; tier: Tier | null; flagged: boolean; internal: boolean; ground_truth: string }
 export interface HostList { total: number; page: number; page_size: number; items: HostItem[] }
 export interface ScorePt { t: number; logit: number }

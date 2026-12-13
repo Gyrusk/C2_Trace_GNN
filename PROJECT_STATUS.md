@@ -76,7 +76,7 @@ LOFO (held-out family; detected / normal FP):
 
 ## Known issues / notes
 - Never edit files via PowerShell `Get-Content -Raw`/`WriteAllText` (garbles UTF-8 on PS 5.1) — happened once, repaired.
-- Overview graph colours come from the default model (see decision 9) while the left column shows TGN Config A metrics.
+- Overview graph colours come from the default model (decision 9); the legend names it ("tiers: Random Forest, held-out" until TGN held-out predictions exist).
 
 ## Blockers
 None. Known weakness: small host counts → wide confidence intervals.
