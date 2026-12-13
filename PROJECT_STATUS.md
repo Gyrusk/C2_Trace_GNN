@@ -1,6 +1,6 @@
 # C2-TRACE — Project status
 
-_Last updated: 2026-12-14 (session 1)_
+_Last updated: 2026-12-14 (session 2)_
 
 Read `AGENTS.md` (rules), `docs/SPEC.md` (condensed requirements), `docs/DATA.md` (data/label rules).
 
@@ -13,15 +13,23 @@ $py = ".\.venv\Scripts\python.exe"
 & $py -X utf8 scripts\inspect_dataset.py         # profile -> data/manifests/dataset_profile.json
 & $py -X utf8 scripts\preprocess_dataset.py      # -> data/processed/events|nodes/Sxx.parquet (~40 s total)
 & $py -X utf8 scripts\build_checkpoints.py       # -> data/processed/checkpoints/Sxx.parquet (~3 s)
-& $py -X utf8 scripts\run_experiments.py --models rf mlp_flow tgn sage_static sage_lstm --splits all   # skips finished runs
-& $py -m pytest -q tests
+& $py -X utf8 -W ignore scripts\run_experiments.py --models rf tgn mlp_flow --splits all          # skips finished runs
+& $py -X utf8 -W ignore scripts\run_experiments.py --models sage_static sage_lstm --splits all
+& $py -X utf8 -W ignore scripts\run_ablations.py   # 8 TGN variants on Config A; skips finished
+& $py -X utf8 scripts\evaluate.py                # -> artifacts/metrics/results.json
+& $py -X utf8 scripts\prepare_demo.py            # -> artifacts/predictions/heldout_*.parquet, demo_cache/
+& $py -X utf8 -m pytest -q -p no:warnings tests  # 25 tests
+cd frontend; npm run build; npx playwright test; cd ..   # app must be running (.\run.ps1)
+.\run.ps1                                        # offline app on http://127.0.0.1:8765
 ```
 TGN training resumes from `artifacts/runs/tgn/<split>/<tag>/last.pt` automatically.
+After `prepare_demo.py` restart the backend so it reloads predictions.
 
 ## Environment (inspected)
 - Windows 11, Ryzen 7 7435HS (8C/16T), 23.7 GB RAM, RTX 4060 Laptop 8 GB, W: ~340 GB free.
 - Python 3.12.10 venv `.venv` (torch 2.11.0+cu128, CUDA OK; torch_geometric 2.8.1; polars 1.x; duckdb 1.x). `requirements.lock.txt` = pip freeze.
 - Node 24.22 / npm 11.19; git 2.56. Remote `origin` = https://github.com/Gyrusk/C2_Trace_GNN.git. **Nothing pushed** (needs user approval).
+- Frontend: Vite 8, React 19, TS, d3 7, **sigma 3** (sigma 4 is a rewrite with a different API; pinned to ^3), graphology + ForceAtlas2, IBM Plex bundled via @fontsource (no runtime font requests).
 
 ## Decisions log
 1. Download mode = official per-scenario `.binetflow` + README only (no executables/pcaps). Archive mode implemented as an option.
@@ -32,17 +40,19 @@ TGN training resumes from `artifacts/runs/tgn/<split>/<tag>/last.pt` automatical
 6. TGN implemented directly in PyTorch (`ml/models/tgn.py`): memory+GRU, mean message aggregation over simultaneous sub-batches, temporal attention over K recent neighbours, MLP head with causal host features. TBPTT = one checkpoint interval.
 7. Thresholds chosen in logit space on validation only (upper: above every validation normal host's max and 99.9% of normal checkpoints; lower: 98% quantile of normal checkpoints). Temperature scaling fitted on validation for reported probabilities/ECE only.
 8. Non-temporal MLP = per-flow classifier, host score = max flow logit in the interval (documented aggregation).
+9. App predictions are **held-out**: each scenario's scores come from the LOFO fold that tested it (S07 from the Neris fold's aux partition). The API defaults to TGN; until TGN held-out predictions exist it falls back to the first available model (`store.default_model()`), and the investigation response names the model used.
+10. Demo behaviour categories are descriptive filters on recorded traffic; `low_volume` matches every case (CTU-13 hosts mostly send small flows) — documented, not hidden. DGA category disabled (no DNS query names in binetflow).
 
 ## Milestones
-- [x] M1 Dataset — all 13 scenarios downloaded & verified (`data/manifests/dataset_manifest.json`), profiled. 19,976,700 records; 444,699 From-Botnet flows; 6,021 C&C-labelled; 35 infected / 38 normal workstations (README-verified). Tag `dataset-ready`.
-- [x] M2 Preprocessing — 19,975,082 events retained (1,618 non-IPv4 removed, 0 duplicates), 9,932 checkpoints, 26 causal host features in registry. Tag `preprocessing-ready`.
-- [x] M3 Baselines RF + flow-MLP implemented and run on Config A.
-- [x] M4 TGN implemented, smoke-tested, full Config A trained (early stop epoch 3 by val AP; ~13 s/epoch on GPU).
-- [ ] M5 Running: Config B + 6 LOFO folds for rf, tgn, mlp_flow (`artifacts/experiments_main.log`). GraphSAGE static / snapshot+LSTM implemented (`scripts/train_graph_baselines.py`), static smoke-tested; full runs pending. Ablations pending (`--set use_time_encoding=false`, `use_memory=false`, `use_edge_features=false`, `drop_feature_groups=[beacon]`, `neighbours=5/30`, `loss=focal`, `use_host_features=false`).
-- [ ] M6 Investigation module
-- [ ] M7 FastAPI backend
-- [ ] M8 React frontend
-- [ ] M9 Integration, Playwright tests, offline demo, docs
+- [x] M1 Dataset — 13 scenarios downloaded & verified, profiled. 19,976,700 records; 444,699 From-Botnet flows; 6,021 C&C-labelled; 35 infected / 38 normal workstations. Tag `dataset-ready`.
+- [x] M2 Preprocessing — 19,975,082 events, 9,932 checkpoints, 26 causal host features. Tag `preprocessing-ready`.
+- [x] M3 Baselines RF + flow-MLP. Tag `baseline-ready`.
+- [x] M4 TGN implemented and trained on Config A and B.
+- [ ] M5 Experiments — RF all splits done; TGN LOFO folds Neris/Rbot/Virut done, DonBot/Murlo/NSIS running (`artifacts/experiments_main.log`, background job), then mlp_flow all splits. **Pending:** sage_static + sage_lstm all splits; `scripts/run_ablations.py`; then evaluate + prepare_demo.
+- [x] M6 Investigation module (`ml/investigation/investigate.py`).
+- [x] M7 FastAPI backend (`backend/`), all spec endpoints. Tag `backend-ready`.
+- [x] M8 React frontend, 7 pages, builds clean. Tag `frontend-ready`.
+- [~] M9 Integration: 25 pytest tests pass (extraction, splits, metrics, feature causality, API anonymisation/validation); Playwright 36/36 at 1366×768, 1600×900, 1920×1080, 390×844 (screenshots in `frontend/test-results/shots/`); `run.ps1/sh`, `setup.ps1/sh` written. **Pending:** docs (README, DESIGN, MODEL, INVESTIGATION, demo guide), fresh-inference test, final tags `tgn-ready`, `evaluation-ready`, `demo-ready`.
 
 ## Results so far (genuine; full tables in artifacts/runs/*/evaluation.json)
 Config A test (20 infected / 21 normal hosts), Malicious tier:
@@ -51,7 +61,22 @@ Config A test (20 infected / 21 normal hosts), Malicious tier:
 | Random Forest | 9/20 | 2/21 | 0.884 | 0.499 | 0.846 |
 | TGN + MLP | 5/20 | 0/21 | 0.849 | 0.412 | 0.786 |
 | Flow MLP (non-temporal) | 0/20 | 1/21 | 0.595 | 0.0 | 0.724 |
-Observation: Config A trains on only 3 scenarios (12 infected/9 normal hosts); TGN overfits (train AP 0.999). Its upper threshold is strict (0 val FP hosts). LOFO folds train on 7–9 scenarios and RF does much better there (e.g. Neris held-out 12/12, 0/8 FP).
+
+Config B test (14 infected / 14 normal): RF 14/14, 8/14 FP; TGN 14/14, 9/14 FP, host AP 0.896 — validation thresholds do not transfer (same physical normal machines, other days).
+
+LOFO (held-out family; detected / normal FP):
+| Fold | RF | TGN |
+|---|---|---|
+| Neris | 12/12, 0/8 | 2/12, 0/8 (host AP 1.0, threshold too strict) |
+| Rbot | 15/15, 1/12 | 15/15, 0/12 |
+| Virut | 2/2, 0/6 | 2/2, 1/6 |
+| DonBot/Menti | 1/1, 0/3 | running |
+| Murlo | 1/1, 2/3 | running |
+| NSIS.ay | 2/3, 0/3 | running |
+
+## Known issues / notes
+- Never edit files via PowerShell `Get-Content -Raw`/`WriteAllText` (garbles UTF-8 on PS 5.1) — happened once, repaired.
+- Overview graph colours come from the default model (see decision 9) while the left column shows TGN Config A metrics.
 
 ## Blockers
 None. Known weakness: small host counts → wide confidence intervals.
