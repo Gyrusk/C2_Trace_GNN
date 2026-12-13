@@ -52,7 +52,7 @@ After `prepare_demo.py` restart the backend so it reloads predictions.
 - [x] M6 Investigation module (`ml/investigation/investigate.py`).
 - [x] M7 FastAPI backend (`backend/`), all spec endpoints. Tag `backend-ready`.
 - [x] M8 React frontend, 7 pages, builds clean. Tag `frontend-ready`.
-- [~] M9 Integration: 25 pytest tests pass (extraction, splits, metrics, feature causality, API anonymisation/validation); Playwright 36/36 at 1366×768, 1600×900, 1920×1080, 390×844 (screenshots in `frontend/test-results/shots/`); `run.ps1/sh`, `setup.ps1/sh` written. Docs written (README, DESIGN, docs/MODEL, docs/INVESTIGATION, docs/DEMO_GUIDE). `tests/test_fresh_inference.py`: fresh replay reproduces stored Neris-fold scores (atol 1e-3). Demo fresh mode verified via API (S01, 184,889 events replayed on CUDA in 3.2 s). **Pending:** final results refresh after the chained background run (graph baselines → ablations → evaluate → prepare_demo, logs `artifacts/experiments_graph.log`, `artifacts/ablations.log`), backend restart, Playwright rerun, tags `tgn-ready`, `evaluation-ready`, `demo-ready`.
+- [~] M9 Integration: 25 pytest tests pass (extraction, splits, metrics, feature causality, API anonymisation/validation); Playwright 36/36 at 1366×768, 1600×900, 1920×1080, 390×844 (screenshots in `frontend/test-results/shots/`); `run.ps1/sh`, `setup.ps1/sh` written. Docs written (README, DESIGN, docs/MODEL, docs/INVESTIGATION, docs/DEMO_GUIDE). `tests/test_fresh_inference.py`: fresh replay reproduces stored Neris-fold scores (atol 1e-3). Demo fresh mode verified via API (S01, 184,889 events replayed on CUDA in 3.2 s). Final refresh done: all 5 models have held-out predictions, `results.json` complete, 26 pytest + 36 Playwright pass on final data. Tags `tgn-ready`, `evaluation-ready`, `demo-ready`. **Only remaining step: push to GitHub — waiting for the user's approval.**
 
 ## Results so far (genuine; full tables in artifacts/runs/*/evaluation.json)
 Config A test (20 infected / 21 normal hosts), Malicious tier:
@@ -75,7 +75,13 @@ LOFO (held-out family; detected / normal FP):
 | NSIS.ay | 2/3, 0/3 | 3/3, 0/3 |
 
 Non-temporal flow MLP LOFO: Neris 0/12, Rbot 12/15 (7/12 FP), Virut 0/2, DonBot 0/1, Murlo 0/1, NSIS 0/3 — its validation thresholds are mostly too strict to fire. Config B: 14/14, 7/14 FP.
-All rf/tgn/mlp_flow runs complete (2026-12-14 ~00:50). Graph baselines + ablations running (chained job).
+All runs complete (2026-12-14). Final LOFO mean detection / normal-host FPR / ckpt AP: TGN 86%±34% / 19% / 0.888; snapshot GraphSAGE+LSTM 86%±30% / 11% / 0.799; static GraphSAGE 86%±34% / 22% / 0.925; RF 94%±14% / 13% / 0.972; flow MLP 13%±33% / 15% / 0.846.
+
+Config A (5 of 20 hosts for TGN, sage_lstm, sage_static; RF 9/20; all graph models 0/21 FP). Host PR-AUC: sage_static 0.914, RF 0.884, TGN 0.849, sage_lstm 0.844, flow MLP 0.595.
+
+Ablations (Config A, host AP / detected / FP): full 0.849, 5/20, 0/21 · no_time 0.831, 6/20, 2/21 · no_edge 0.957, 4/20, 0/21 · no_memory 0.825, 6/20, 2/21 · no_beacon 0.923, 7/20, 0/21 · no_hostfeat 0.671, 4/20, 3/21 · k5 0.950, 6/20, 0/21 · k30 0.696, 7/20, 3/21 · focal 0.902, 6/20, 0/21. Host features carry most of the signal; with only 3 training captures, single-run differences between variants are within noise (one seed each).
+
+**Honest conclusion:** on CTU-13 the TGN is competitive but not better than Random Forest on host features. Its graph-only variant is clearly weaker. This is what the app reports.
 
 ## Known issues / notes
 - Never edit files via PowerShell `Get-Content -Raw`/`WriteAllText` (garbles UTF-8 on PS 5.1) — happened once, repaired.

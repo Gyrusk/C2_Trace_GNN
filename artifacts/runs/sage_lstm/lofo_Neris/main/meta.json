@@ -1,0 +1,82 @@
+{
+ "model": "sage_lstm",
+ "split": {
+  "test": [
+   "S01",
+   "S02",
+   "S09"
+  ],
+  "val": [
+   "S04",
+   "S08"
+  ],
+  "train": [
+   "S03",
+   "S05",
+   "S06",
+   "S10",
+   "S11",
+   "S12",
+   "S13"
+  ],
+  "held_out_family": "Neris",
+  "unseen_family": true,
+  "name": "lofo:Neris",
+  "auxiliary": [
+   "S07"
+  ]
+ },
+ "tag": "main",
+ "hardware": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.10",
+  "torch": "2.11.0+cu128",
+  "cpu": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU"
+ },
+ "history": [
+  {
+   "epoch": 1,
+   "val_ap": 0.9607754822083964,
+   "seconds": 23.50220251083374
+  },
+  {
+   "epoch": 2,
+   "val_ap": 0.9226590737323512,
+   "seconds": 22.987415075302124
+  },
+  {
+   "epoch": 3,
+   "val_ap": 0.9414947844841612,
+   "seconds": 23.045429468154907
+  },
+  {
+   "epoch": 4,
+   "val_ap": 0.9695859340515964,
+   "seconds": 22.97148108482361
+  },
+  {
+   "epoch": 5,
+   "val_ap": 0.9667510541233773,
+   "seconds": 22.96108078956604
+  },
+  {
+   "epoch": 6,
+   "val_ap": 0.8554413575699018,
+   "seconds": 22.874399185180664
+  },
+  {
+   "epoch": 7,
+   "val_ap": 0.9418630195557134,
+   "seconds": 22.87506651878357
+  }
+ ],
+ "train_seconds": 161.21707463264465,
+ "test_infer_seconds": 1.9147279262542725,
+ "parameters": 56641,
+ "peak_rss_mb": 2181.7890625,
+ "cuda_peak_mb": 1835.2314453125,
+ "snapshot_seconds": 120,
+ "sequence_length": 8,
+ "saved_utc": "2026-12-13T19:49:25Z"
+}

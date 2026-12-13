@@ -1,0 +1,104 @@
+{
+ "model": "tgn",
+ "split": {
+  "description": "Main split. Test = S03,S04,S05,S10,S11,S12,S13; pool = S01,S02,S06,S08,S09.",
+  "unseen_family": false,
+  "train": [
+   "S01",
+   "S06",
+   "S09"
+  ],
+  "val": [
+   "S02",
+   "S08"
+  ],
+  "test": [
+   "S03",
+   "S04",
+   "S05",
+   "S10",
+   "S11",
+   "S12",
+   "S13"
+  ],
+  "name": "config_a",
+  "auxiliary": [
+   "S07"
+  ]
+ },
+ "tag": "no_edge",
+ "smoke": false,
+ "config": {
+  "memory_dim": 100,
+  "time_dim": 32,
+  "embedding_dim": 100,
+  "neighbours": 15,
+  "mlp_hidden": 64,
+  "dropout": 0.2,
+  "lr": 0.001,
+  "weight_decay": 1e-05,
+  "event_batch": 20000,
+  "epochs": 12,
+  "patience": 3,
+  "loss": "bce",
+  "focal_gamma": 2.0,
+  "use_time_encoding": true,
+  "use_edge_features": false,
+  "use_memory": true,
+  "use_host_features": true,
+  "drop_feature_groups": []
+ },
+ "hardware": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.10",
+  "torch": "2.11.0+cu128",
+  "cpu": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU"
+ },
+ "device": "cuda",
+ "history": [
+  {
+   "epoch": 1,
+   "train_loss": 0.3112534475632215,
+   "val_loss": 0.698865124154529,
+   "val_ap": 0.8859441334913913,
+   "train_ap": 0.9726912946373564,
+   "seconds": 13.790616273880005
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.04079770859202978,
+   "val_loss": 0.8930652052458914,
+   "val_ap": 0.8100637445860986,
+   "train_ap": 0.9988012191148753,
+   "seconds": 12.857479095458984
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.021077375633929647,
+   "val_loss": 0.9928385967236717,
+   "val_ap": 0.8114186129004243,
+   "train_ap": 0.9996294442306352,
+   "seconds": 12.875682592391968
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.009157293306328161,
+   "val_loss": 1.961756310861228,
+   "val_ap": 0.8225685924782203,
+   "train_ap": 0.9999498894011293,
+   "seconds": 12.88659381866455
+  }
+ ],
+ "best_epoch": 1,
+ "parameters": 218017,
+ "train_seconds": 52.41037178039551,
+ "test_replay_seconds": 17.963165044784546,
+ "test_events": 9628069,
+ "test_events_per_second": 535989.5639769468,
+ "peak_rss_mb": 1966.91015625,
+ "cuda_peak_mb": 2893.88916015625,
+ "bundle_sha256": "e7cd4acf2a53d8a49a249b0e24ce15cc698cbf8df2d1aeedcf94a97693fae4e2",
+ "bundle_bytes": 884021,
+ "saved_utc": "2026-12-13T20:07:01Z"
+}

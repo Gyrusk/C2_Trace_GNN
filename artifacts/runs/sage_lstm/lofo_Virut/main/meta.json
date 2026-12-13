@@ -1,0 +1,67 @@
+{
+ "model": "sage_lstm",
+ "split": {
+  "test": [
+   "S05",
+   "S13"
+  ],
+  "val": [
+   "S02",
+   "S04"
+  ],
+  "train": [
+   "S01",
+   "S03",
+   "S06",
+   "S08",
+   "S09",
+   "S10",
+   "S11",
+   "S12"
+  ],
+  "held_out_family": "Virut",
+  "unseen_family": true,
+  "name": "lofo:Virut",
+  "auxiliary": [
+   "S07"
+  ]
+ },
+ "tag": "main",
+ "hardware": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.10",
+  "torch": "2.11.0+cu128",
+  "cpu": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU"
+ },
+ "history": [
+  {
+   "epoch": 1,
+   "val_ap": 0.9915245483589685,
+   "seconds": 25.611002445220947
+  },
+  {
+   "epoch": 2,
+   "val_ap": 0.9536667965257741,
+   "seconds": 25.11950373649597
+  },
+  {
+   "epoch": 3,
+   "val_ap": 0.8347533948664148,
+   "seconds": 25.095120906829834
+  },
+  {
+   "epoch": 4,
+   "val_ap": 0.6657533139521679,
+   "seconds": 25.123404264450073
+  }
+ ],
+ "train_seconds": 100.94903135299683,
+ "test_infer_seconds": 1.7137186527252197,
+ "parameters": 56641,
+ "peak_rss_mb": 2204.79296875,
+ "cuda_peak_mb": 1834.8603515625,
+ "snapshot_seconds": 120,
+ "sequence_length": 8,
+ "saved_utc": "2026-12-13T19:53:18Z"
+}
