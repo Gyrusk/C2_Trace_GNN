@@ -17,6 +17,7 @@
   const rnow = window.__realNow || Date.now;
   const setTimeoutReal = (fn, ms) => { const end = rnow() + ms; const spin = () => (rnow() >= end ? fn() : window.setTimeout(spin, 10)); spin(); };
   const wait = (ms) => new Promise((r) => setTimeoutReal(r, ms));
+  const NOZOOM = !!window.__NOZOOM;
   const MINW = 720;
   let FRAC = 0;   // fractional scroll remainder, applied in the crop
   const BLUE = "#2F6FB3", RED = "#D94F3D", INK = "#26211C", PAPER = "#F4F3EE";
@@ -31,10 +32,12 @@
       font-family: var(--font-sans); color: ${INK}; }
     .cue { position: absolute; display: flex; flex-direction: column; gap: 10px; }
     .cue.center { left: 0; right: 0; top: 50%; align-items: center; transform: translateY(-50%); text-align: center; }
-    .cue.bl { left: 56px; bottom: 52px; align-items: flex-start; }
-    .cue.br { right: 56px; bottom: 52px; align-items: flex-end; }
-    .cue.tr { right: 48px; top: 92px; align-items: flex-end; }
-    .cue.tl { left: 56px; top: 92px; align-items: flex-start; }
+    /* NOZOOM: every non-title caption sits in one subtitle strip, bottom centre, on a paper fade: never over content */
+    .nz .cue.bl, .nz .cue.br, .nz .cue.tr, .nz .cue.tl { left: 0; right: 0; bottom: 30px; align-items: center; text-align: center; gap: 6px; }
+    .nz .cue.bl .line, .nz .cue.br .line, .nz .cue.tr .line, .nz .cue.tl .line { background: none; box-shadow: none; padding: 0 .1em; }
+    .nz .cue.bl .line.small, .nz .cue.br .line.small, .nz .cue.tr .line.small, .nz .cue.tl .line.small { font-size: .5em; }
+    #band { position: absolute; left: 0; right: 0; bottom: 0; height: 200px; opacity: 0;
+      background: linear-gradient(to top, rgba(244,243,238,.98) 0%, rgba(244,243,238,.96) 52%, rgba(244,243,238,0) 100%); }
     .line { background: #fff; border-radius: 16px; padding: .16em .46em .2em; font-weight: 600; letter-spacing: -.03em; line-height: 1.08;
       white-space: nowrap; box-shadow: 0 1px 2px rgba(38,33,28,.06), 0 22px 50px -22px rgba(38,33,28,.35); }
     .line.plain { background: none; box-shadow: none; padding: 0 .1em; }
@@ -56,6 +59,7 @@
   const LOGO = (s) => `<svg width="${s}" height="${s}" viewBox="0 0 22 22"><path d="M5 16 L11 5 L17 15 Z" fill="none" stroke="${INK}" stroke-width="1.4" stroke-linejoin="round"/><circle cx="5" cy="16" r="3" fill="${PAPER}" stroke="${INK}" stroke-width="1.4"/><circle cx="11" cy="5" r="3" fill="${PAPER}" stroke="${INK}" stroke-width="1.4"/><circle cx="17" cy="15" r="3.4" fill="${RED}"/></svg>`;
   const veil = mk("div", "veil");
   const fx = mk("div", "fx");
+  if (NOZOOM) fx.classList.add("nz");
   const cur = mk("div", "cur", `<svg width="30" height="30" viewBox="0 0 30 30"><path d="M4 3 L4 24 L9.6 18.8 L13.4 27 L17 25.4 L13.3 17.4 L21 17.2 Z" fill="${INK}" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>`);
   const rip = mk("div", "rip");
   const cover = mk("div", "cover", `<div class="mk">${LOGO(72)}</div>`);
@@ -138,7 +142,9 @@
   }
   // viewport coordinates of the crop, sub-pixel exact; the post pass (render.py) crops and resamples
   window.__camRect = () => ({ x: cam.x, y: cam.y + FRAC, w: cam.w });
-  const shot = (t, r, dur = 1.2, drift = 0) => SHOTS.push([t, r, dur, drift]);
+  // NOZOOM (set by capture.mjs when NOZOOM=1, used for the README GIFs): no camera moves, every frame is the full
+  // app view, and captions go to a bottom subtitle strip. The launch video keeps its push-ins (NOZOOM unset).
+  const shot = NOZOOM ? () => {} : (t, r, dur = 1.2, drift = 0) => SHOTS.push([t, r, dur, drift]);
 
   // ------------------------------------------------------------------ scrolling (through Lenis)
   const SCROLLS = [];
@@ -189,12 +195,19 @@
   function cue(t0, t1, lines, o = {}) {
     const el = document.createElement("div");
     el.className = `cue ${o.pos || "center"}`;
-    el.style.fontSize = `${o.size || 52}px`;
+    el.style.fontSize = `${o.pos && NOZOOM ? 40 : (o.size || 52)}px`;
     fx.appendChild(el);
     cues.push({ t0, t1, lines, o, el, built: false });
   }
   const fmtWords = (txt) => txt.split(" ").map((w) => `<span class="${w.includes("*") ? "w a" : w.includes("^") ? "w o" : "w"}">${w.replace(/[*^]/g, "")}</span>`).join(" ");
   function drawCues(t) {
+    // subtitle band: fades in 0.3 s before a strip caption and out with it
+    let bandK = 0;
+    for (const c of cues) if (c.o.pos) bandK = Math.max(bandK, Math.min(clamp((t - c.t0 + 0.3) / 0.4, 0, 1), clamp((c.t1 - t) / 0.4, 0, 1)));
+    if (!NOZOOM) bandK = 0;
+    let band = document.getElementById("band");
+    if (!band) { band = document.createElement("div"); band.id = "band"; fx.prepend(band); }
+    band.style.opacity = bandK;
     for (const c of cues) {
       if (t < c.t0 || t > c.t1) { c.el.style.display = "none"; continue; }
       if (!c.built) {

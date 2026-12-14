@@ -79,7 +79,7 @@ def stills():
 
 if __name__ == "__main__":
     cmd = sys.argv[1]
-    if cmd == "video": video(Path(sys.argv[2]) if len(sys.argv) > 2 else HERE.parent.parent / "brag-output" / "brag.mp4")
+    if cmd == "video": video(Path(sys.argv[2]) if len(sys.argv) > 2 else HERE / "gif-source.mp4")
     elif cmd == "stills": stills()
     elif cmd == "frame":
         meta = json.loads((HERE / "frames" / "cams.json").read_text())

@@ -1,8 +1,8 @@
 # C2-TRACE — Project status
 
-_Last updated: 2026-12-14 (session 2)_
+_Last updated: 2026-12-14 (session 3)_
 
-Read `AGENTS.md` (rules), `docs/SPEC.md` (condensed requirements), `docs/DATA.md` (data/label rules).
+New here? Start with `AGENTS.md` (rules, layout, how to run, reading order), then `docs/HISTORY.md` (step-by-step story) and `docs/ARCHITECTURE.md` (code map).
 
 ## How to resume (each step is idempotent / resumable)
 ```powershell
@@ -28,7 +28,7 @@ After `prepare_demo.py` restart the backend so it reloads predictions.
 ## Environment (inspected)
 - Windows 11, Ryzen 7 7435HS (8C/16T), 23.7 GB RAM, RTX 4060 Laptop 8 GB, W: ~340 GB free.
 - Python 3.12.10 venv `.venv` (torch 2.11.0+cu128, CUDA OK; torch_geometric 2.8.1; polars 1.x; duckdb 1.x). `requirements.lock.txt` = pip freeze.
-- Node 24.22 / npm 11.19; git 2.56. Remote `origin` = https://github.com/Gyrusk/C2_Trace_GNN.git. **Nothing pushed** (needs user approval).
+- Node 24.22 / npm 11.19; git 2.56. Remote `origin` = https://github.com/Gyrusk/C2_Trace_GNN.git. Pushed 2026-12-14 (see the log at the end); further pushes need the user's approval.
 - Frontend: Vite 8, React 19, TS, d3 7, **sigma 3** (sigma 4 is a rewrite with a different API; pinned to ^3), graphology + ForceAtlas2, IBM Plex bundled via @fontsource (no runtime font requests).
 
 ## Decisions log
@@ -48,11 +48,11 @@ After `prepare_demo.py` restart the backend so it reloads predictions.
 - [x] M2 Preprocessing — 19,975,082 events, 9,932 checkpoints, 26 causal host features. Tag `preprocessing-ready`.
 - [x] M3 Baselines RF + flow-MLP. Tag `baseline-ready`.
 - [x] M4 TGN implemented and trained on Config A and B.
-- [ ] M5 Experiments — RF all splits done; TGN LOFO folds Neris/Rbot/Virut done, DonBot/Murlo/NSIS running (`artifacts/experiments_main.log`, background job), then mlp_flow all splits. **Pending:** sage_static + sage_lstm all splits; `scripts/run_ablations.py`; then evaluate + prepare_demo.
+- [x] M5 Experiments — all 5 models on Config A, Config B and 6 LOFO folds; 8 TGN ablations; `evaluate.py` + `prepare_demo.py` done.
 - [x] M6 Investigation module (`ml/investigation/investigate.py`).
 - [x] M7 FastAPI backend (`backend/`), all spec endpoints. Tag `backend-ready`.
-- [x] M8 React frontend, 7 pages, builds clean. Tag `frontend-ready`.
-- [~] M9 Integration: 25 pytest tests pass (extraction, splits, metrics, feature causality, API anonymisation/validation); Playwright 36/36 at 1366×768, 1600×900, 1920×1080, 390×844 (screenshots in `frontend/test-results/shots/`); `run.ps1/sh`, `setup.ps1/sh` written. Docs written (README, DESIGN, docs/MODEL, docs/INVESTIGATION, docs/DEMO_GUIDE). `tests/test_fresh_inference.py`: fresh replay reproduces stored Neris-fold scores (atol 1e-3). Demo fresh mode verified via API (S01, 184,889 events replayed on CUDA in 3.2 s). Final refresh done: all 5 models have held-out predictions, `results.json` complete, 26 pytest + 36 Playwright pass on final data. Tags `tgn-ready`, `evaluation-ready`, `demo-ready`. **Only remaining step: push to GitHub — waiting for the user's approval.**
+- [x] M8 React frontend. v1 had 7 pages (tag `frontend-ready`); the current v3 has 5 tabs (see DESIGN.md, tag `dashboard-v3`).
+- [~] M9 Integration: 25 pytest tests pass (extraction, splits, metrics, feature causality, API anonymisation/validation); Playwright 36/36 at 1366×768, 1600×900, 1920×1080, 390×844 (screenshots in `frontend/test-results/shots/`); `run.ps1/sh`, `setup.ps1/sh` written. Docs written (README, DESIGN, docs/MODEL, docs/INVESTIGATION, docs/DEMO_GUIDE). `tests/test_fresh_inference.py`: fresh replay reproduces stored Neris-fold scores (atol 1e-3). Demo fresh mode verified via API (S01, 184,889 events replayed on CUDA in 3.2 s). Final refresh done: all 5 models have held-out predictions, `results.json` complete, 26 pytest + 36 Playwright pass on final data. Tags `tgn-ready`, `evaluation-ready`, `demo-ready`. (Test counts have changed since: now 27 pytest and 32 Playwright = 8 tests × 4 viewports.) Pushed to GitHub on 2026-12-14.
 
 ## Results so far (genuine; full tables in artifacts/runs/*/evaluation.json)
 Config A test (20 infected / 21 normal hosts), Malicious tier:
@@ -85,7 +85,6 @@ Ablations (Config A, host AP / detected / FP): full 0.849, 5/20, 0/21 · no_time
 
 ## Known issues / notes
 - Never edit files via PowerShell `Get-Content -Raw`/`WriteAllText` (garbles UTF-8 on PS 5.1) — happened once, repaired.
-- Overview graph colours come from the default model (decision 9); the legend names it ("tiers: Random Forest, held-out" until TGN held-out predictions exist).
 
 ## Blockers
 None. Known weakness: small host counts → wide confidence intervals.
@@ -116,3 +115,8 @@ None. Known weakness: small host counts → wide confidence intervals.
 - History was rewritten before the push, so no commit contains model binaries (`artifacts/**/*.pt|pkl`), `data/manifests/hosts_labelled.json` (raw CTU IPs) or old GIF versions. Repo pack is about 1.2 MB plus the 5 current GIFs. Those files stay on disk and are gitignored.
 - Backup of the pre-rewrite history: `W:\MinorProject\c2-trace-pre-trim.bundle` (local only; contains the raw-IP manifest, so don't share it).
 - Pushed `master` and all 11 milestone tags to github.com/Gyrusk/C2_Trace_GNN.
+
+## 2026-12-14 — No-zoom video, handoff docs
+- The user found the camera push-ins in the README GIFs distracting. New `NOZOOM=1` take (`tools/video/film.js` switch): no camera moves, full app view, captions in a bottom subtitle strip. Only the GIFs were re-cut from it (`tools/video/gif-source.mp4`). The launch video `brag-output/brag.mp4` is unchanged and was approved by the user, so don't re-render it.
+- Added handoff docs so the project can be picked up cold: `AGENTS.md` (start here), `docs/HISTORY.md` (every step in order, with reasons), `docs/ARCHITECTURE.md` (code map, data flow, API, pages). Refreshed `docs/DEMO_GUIDE.md` for the v3 UI; marked the spec's UI section as superseded.
+- The agent-specific notes file is kept local only (excluded via `.git/info/exclude`); `AGENTS.md` carries the same rules in the repo.

@@ -49,6 +49,7 @@ await send("Emulation.setDeviceMetricsOverride", { width: VW, height: VH, device
 await send("Page.addScriptToEvaluateOnNewDocument", { source: readFileSync(join(here, "clock.js"), "utf8") });
 await send("Page.navigate", { url: "http://127.0.0.1:8765/" });
 for (let i = 0; i < 200; i++) { if (await evaluate("!!document.querySelector('.hero h1') && !!window.__gsap").catch(() => false)) break; await sleep(150); }
+await evaluate(`window.__NOZOOM = ${process.env.NOZOOM === "1"}`);
 await evaluate(readFileSync(join(here, "film.js"), "utf8"));
 await evaluate("__prepare().then(() => true)");
 const DURATION = await evaluate("__DURATION");

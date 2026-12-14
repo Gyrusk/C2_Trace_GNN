@@ -23,9 +23,18 @@ The scripts live in `tools/video/` (the plan is `tools/video/PLAN.md`). With the
 cd tools\video
 node capture.mjs frames                       # 3960 full-viewport 2x JPEGs + frames/cams.json
 ..\..\.venv\Scripts\python.exe -X utf8 music.py
-$env:POSTER = 744; ..\..\.venv\Scripts\python.exe -X utf8 render.py video   # crop + encode -> brag-output/brag.mp4
+$env:POSTER = 744; ..\..\.venv\Scripts\python.exe -X utf8 render.py video ..\..\brag-output\brag.mp4   # crop + encode
 ```
 
 Why two passes: Chrome's screenshot clip snaps the camera crop to whole pixels. On a slow push-in that shows up as a 1 px stair-step judder. So Chrome saves the whole viewport, and `render.py` crops every frame at sub-pixel precision (Lanczos with a fractional box). Scrolls work the same way: the page scrolls by whole pixels and the fractional remainder is carried into the crop. `POSTER` picks the frame that becomes frame 0 (the thumbnail).
 
-The GIFs in `docs/media/` are cut from the same frames with an ffmpeg palette pass (`palettegen`/`paletteuse`).
+The README GIFs in `docs/media/` come from a separate **no-zoom** take: the same script with `NOZOOM=1`. In that take there are no camera moves, every frame shows the full app view, and captions sit in a bottom subtitle strip. The launch video keeps its push-ins.
+
+```powershell
+cd tools\video
+$env:NOZOOM = 1; node capture.mjs frames; Remove-Item Env:NOZOOM
+..\..\.venv\Scripts\python.exe -X utf8 render.py video gif-source.mp4
+# then cut each GIF from gif-source.mp4 with ffmpeg (fps 10-12, 640-760 px wide, palettegen/paletteuse)
+```
+
+Note that the launch-video render writes to the path given on the command line (`..\..\brag-output\brag.mp4`), not to the default.
