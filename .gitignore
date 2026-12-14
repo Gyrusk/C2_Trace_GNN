@@ -25,3 +25,10 @@ artifacts/*.log
 
 frontend/test-results/
 frontend/playwright-report/
+
+# launch video build (frames, renders); GIFs for the README live in docs/media/
+brag-output/
+tools/video/frames/
+tools/video/stills/
+tools/video/chrome-profile/
+tools/video/music.wav

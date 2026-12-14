@@ -98,3 +98,10 @@ None. Known weakness: small host counts → wide confidence intervals.
 - Checks: Playwright 32/32 at 4 viewports, pytest 27 passed.
 - Revert: tag `dashboard-v2-pastel` (v2) or `dashboard-v1` / `archive/dashboard-v1` (v1). See DESIGN.md.
 - Still NOT pushed to GitHub: waiting on the user's decision (large model files and README IPs in data/manifests/hosts_labelled.json).
+
+## 2026-12-14 — Launch video and README
+- 66 s, 1920×1080, 60 fps video recorded frame by frame from the real app (virtual clock, scripted cursor/camera/captions) with a synthesised soundtrack: `brag-output/brag.mp4` (not in git, 38 MB), poster `brag-output/brag.jpg`, share copy `brag-output/share-copy.txt`.
+- Rebuild scripts in `tools/video/` (see docs/VIDEO.md). Verified: 3960 frames = 66 s × 60 fps.
+- README rewritten (TerrainMatch style): rhythm/demo/investigate/method/results GIFs in `docs/media/`, results table, "For the technically curious" dropdown.
+- `frontend/src/fx/motion.tsx` exposes `window.__gsap` / `window.__lenis` for the recorder.
+- Still not pushed to GitHub.

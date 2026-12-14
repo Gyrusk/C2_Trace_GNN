@@ -15,6 +15,8 @@ import * as THREE from 'three'
 import NET from 'vanta/dist/vanta.net.min'
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP)
+// exposed for the frame-by-frame video recorder (brag-output/work); harmless in normal use
+;(window as unknown as Record<string, unknown>).__gsap = gsap
 
 export const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -27,6 +29,7 @@ export function SmoothScroll() {
     if (reducedMotion()) return
     const lenis = new Lenis({ lerp: 0.1, smoothWheel: true, anchors: true })
     lenisRef = lenis
+    ;(window as unknown as Record<string, unknown>).__lenis = lenis
     lenis.on('scroll', ScrollTrigger.update)
     const tick = (t: number) => lenis.raf(t * 1000)
     gsap.ticker.add(tick)
