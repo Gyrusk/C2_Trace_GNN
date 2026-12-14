@@ -70,15 +70,15 @@ export default function Demo() {
   return (
     <div className="page">
       <div className="page-head">
-        <div><div className="caps">Live demo · recorded traffic</div><h1>Find the infected machine</h1>
-          <p>Pick a recorded capture window from a held-out scenario, replay it, and see which workstations each model flags — then reveal the dataset labels and investigate.</p></div>
+        <div><span className="eyebrow">Live demo · recorded traffic</span><h1>Can it find the infected computer?</h1>
+          <p>1. Pick a random slice of real recorded traffic. 2. Let the models judge every computer in it. 3. Reveal the true answer and see who was right. Click any computer to investigate it.</p></div>
         <div className="row">
           {last && !shown && <button className="btn" onClick={() => run.mutate({ scenario: last.scenario, start: last.start, duration_s: last.end - last.start, models: Object.keys(last.results), mode: 'replay' })}>Restore last demo</button>}
           <button className="btn" onClick={reset}><RotateCcw size={14} /> Reset demo</button>
         </div>
       </div>
       <ErrorBox error={idx.error} what="Demo cases unavailable" />
-      <div className="steps">
+      <div className="steps two">
         <Panel title={<><span className="step-n">1</span> Select a case</>}>
           <div className="grid" style={{ gap: 8 }}>
             <button className="btn" onClick={pickRandom}><Shuffle size={14} /> Pick a random case</button>
@@ -90,23 +90,7 @@ export default function Demo() {
             <div className="small muted">{idx.data?.selection_rule}</div>
           </div>
         </Panel>
-        <Panel title={<><span className="step-n">2</span> Behaviour category</>}>
-          <div className="row" style={{ gap: 6 }}>
-            {Object.entries(idx.data?.behaviours ?? {}).map(([k, v]) => <button key={k} className={`chip ${beh === k ? 'on' : ''}`} title={v} onClick={() => { setBeh(k); setCaseId(null); reset() }}>{k.replace(/_/g, ' ')}</button>)}
-            {Object.entries(idx.data?.disabled_behaviours ?? {}).map(([k, v]) => <span key={k} className="chip disabled" title={v}>{k.toUpperCase()} (unavailable)</span>)}
-          </div>
-          <p className="small muted" style={{ marginTop: 8 }}>{idx.data?.behaviours[beh]}. Categories describe recorded traffic of the scored hosts; they never generate or modify traffic.</p>
-        </Panel>
-        <Panel title={<><span className="step-n">3</span> Observation settings</>}>
-          <div className="grid" style={{ gap: 8 }}>
-            <label className="field">Observation duration
-              <select value={dur} onChange={e => setDur(+e.target.value)}>{durOpts.map(o => <option key={o} value={o}>{fmtDur(o)}</option>)}{cur && <option value={cur.duration_s}>whole window ({fmtDur(cur.duration_s)})</option>}</select></label>
-            <div className="row small"><label className="field" style={{ flex: 1 }}>Playback speed<select value={speed} onChange={e => setSpeed(+e.target.value)}><option value={0.5}>0.5×</option><option value={1}>1×</option><option value={3}>3×</option></select></label>
-              <label className="field" style={{ flex: 1 }}>Host display limit<input type="number" min={5} max={50} value={limit} onChange={e => setLimit(Math.max(5, Math.min(50, +e.target.value)))} /></label></div>
-            <div className="small muted">{idx.data?.observation.min_reason}</div>
-          </div>
-        </Panel>
-        <Panel title={<><span className="step-n">4</span> Run detection</>}>
+        <Panel title={<><span className="step-n">2</span> Run detection</>}>
           <div className="grid" style={{ gap: 8 }}>
             <div className="row" style={{ gap: 6 }}>{MODEL_ORDER.map(m => <label key={m} className={`chip ${sel.includes(m) ? 'on' : ''} ${avail.includes(m) ? '' : 'disabled'}`}>
               <input type="checkbox" disabled={!avail.includes(m)} checked={sel.includes(m)} onChange={e => setSel(s => e.target.checked ? [...s, m] : s.filter(x => x !== m))} style={{ display: 'none' }} />{MODEL_LABEL[m].replace(' (proposed)', '')}</label>)}</div>
@@ -117,6 +101,24 @@ export default function Demo() {
           </div>
         </Panel>
       </div>
+      <details className="more"><summary>Advanced settings: behaviour filter, observation length, playback</summary><div className="more-body"><div className="grid g2">
+        <Panel title={<>Behaviour category</>}>
+          <div className="row" style={{ gap: 6 }}>
+            {Object.entries(idx.data?.behaviours ?? {}).map(([k, v]) => <button key={k} className={`chip ${beh === k ? 'on' : ''}`} title={v} onClick={() => { setBeh(k); setCaseId(null); reset() }}>{k.replace(/_/g, ' ')}</button>)}
+            {Object.entries(idx.data?.disabled_behaviours ?? {}).map(([k, v]) => <span key={k} className="chip disabled" title={v}>{k.toUpperCase()} (unavailable)</span>)}
+          </div>
+          <p className="small muted" style={{ marginTop: 8 }}>{idx.data?.behaviours[beh]}. Categories describe recorded traffic of the scored hosts; they never generate or modify traffic.</p>
+        </Panel>
+        <Panel title={<>Observation settings</>}>
+          <div className="grid" style={{ gap: 8 }}>
+            <label className="field">Observation duration
+              <select value={dur} onChange={e => setDur(+e.target.value)}>{durOpts.map(o => <option key={o} value={o}>{fmtDur(o)}</option>)}{cur && <option value={cur.duration_s}>whole window ({fmtDur(cur.duration_s)})</option>}</select></label>
+            <div className="row small"><label className="field" style={{ flex: 1 }}>Playback speed<select value={speed} onChange={e => setSpeed(+e.target.value)}><option value={0.5}>0.5×</option><option value={1}>1×</option><option value={3}>3×</option></select></label>
+              <label className="field" style={{ flex: 1 }}>Host display limit<input type="number" min={5} max={50} value={limit} onChange={e => setLimit(Math.max(5, Math.min(50, +e.target.value)))} /></label></div>
+            <div className="small muted">{idx.data?.observation.min_reason}</div>
+          </div>
+        </Panel>
+      </div></div></details>
       <ErrorBox error={run.error} what="Detection failed" />
       {shown && stageIdx === STAGES.length && primary?.status === 'ok' && (
         <div className="section">

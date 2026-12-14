@@ -67,7 +67,7 @@ export function InvestigationDrawer({ host, model, onClose }: { host: string; mo
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [onClose])
   const inc = m.data
   return (
-    <aside className="drawer" role="dialog" aria-label={`Investigation of ${host}`}>
+    <aside className="drawer" data-lenis-prevent role="dialog" aria-label={`Investigation of ${host}`}>
       <div className="drawer-head">
         <h2 style={{ fontSize: 17 }}>Investigation · <span className="mono">{host}</span></h2>
         <span className="spacer" />

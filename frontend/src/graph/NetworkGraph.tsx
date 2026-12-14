@@ -56,7 +56,7 @@ export default function NetworkGraph({ nodes, edges, layoutKey, showTruth, selec
       renderLabels: true, labelSize: 11, labelColor: { color: colors.text }, labelRenderedSizeThreshold: 9,
       defaultEdgeType: 'arrow', zIndex: true, labelFont: 'IBM Plex Mono',
       nodeReducer: (n, a) => {
-        const r: Record<string, unknown> = { ...a, color: a.internal ? colors.normal : '#B7C0B9', zIndex: 0 }
+        const r: Record<string, unknown> = { ...a, color: a.internal ? colors.normal : '#C9D6E8', zIndex: 0 }
         if (a.tier === 'malicious') { r.color = colors.danger; r.zIndex = 2 }
         else if (a.tier === 'suspicious') { r.color = colors.warning; r.zIndex = 1 }
         else if (a.scored) r.color = colors.accent
@@ -64,7 +64,7 @@ export default function NetworkGraph({ nodes, edges, layoutKey, showTruth, selec
         if (a.scored) r.forceLabel = true
         if (sel.current) {
           if (n === sel.current) { r.highlighted = true; r.zIndex = 3 }
-          else if (!graph.areNeighbors(n, sel.current)) { r.color = '#E3E7E3'; r.label = '' }
+          else if (!graph.areNeighbors(n, sel.current)) { r.color = '#EEF2F8'; r.label = '' }
         }
         return r
       },
@@ -122,7 +122,7 @@ export default function NetworkGraph({ nodes, edges, layoutKey, showTruth, selec
   const cam = (f: (c: ReturnType<Sigma['getCamera']>) => void) => { const s = sigmaRef.current; if (s) f(s.getCamera()) }
   return (
     <div style={{ position: 'absolute', inset: 0 }}>
-      <div ref={box} className="graph-canvas" role="img" aria-label="Communication graph. Use the host list for keyboard access." />
+      <div ref={box} className="graph-canvas" data-lenis-prevent role="img" aria-label="Communication graph. Use the host list for keyboard access." />
       <canvas ref={overlay} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }} />
       <div className="graph-tools">
         <button className="btn sm" onClick={() => cam(c => c.animatedZoom({ duration: 200 }))} aria-label="Zoom in"><Plus size={14} /></button>

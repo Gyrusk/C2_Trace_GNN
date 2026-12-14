@@ -24,7 +24,7 @@ export function Panel({ title, right, children, className, bodyClass }: { title?
   return (
     <section className={`panel ${className ?? ''}`}>
       {title !== undefined && <div className="panel-head"><h3>{title}</h3>{right}</div>}
-      <div className={bodyClass ?? 'panel-body'}>{children}</div>
+      <div className={bodyClass ?? 'panel-body'} data-lenis-prevent={bodyClass?.includes('scroll') ? '' : undefined}>{children}</div>
     </section>
   )
 }

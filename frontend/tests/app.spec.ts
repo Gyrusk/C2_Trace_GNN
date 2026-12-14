@@ -1,13 +1,10 @@
 import { expect, test, type Page } from '@playwright/test'
 
 const PAGES = [
-  { path: '/', heading: 'C2-TRACE' },
-  { path: '/demo', heading: 'Find the infected machine' },
-  { path: '/how', heading: 'How it works' },
-  { path: '/explorer', heading: 'Traffic Explorer' },
-  { path: '/model', heading: 'Model' },
-  { path: '/results', heading: 'Results' },
-  { path: '/research', heading: 'Research' },
+  { path: '/', heading: /Catching infected computers/ },
+  { path: '/demo', heading: 'Can it find the infected computer?' },
+  { path: '/explore', heading: 'Who is talking to whom?' },
+  { path: '/results', heading: 'How well does it work?' },
 ]
 const IPV4 = /(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])/
 
@@ -23,13 +20,16 @@ for (const p of PAGES) {
   test(`page ${p.path} renders without errors`, async ({ page }, info) => {
     const errors = watchErrors(page)
     await page.goto(p.path)
-    await expect(page.getByRole('heading', { level: 1, name: p.heading, exact: true })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: p.heading })).toBeVisible()
     await page.waitForLoadState('networkidle')
     await page.waitForTimeout(800)
     // no horizontal page overflow
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
     expect(overflow, 'horizontal overflow (px)').toBeLessThanOrEqual(1)
     // no raw IPv4 addresses in visible text
+    // expand the examiner sections so their content is checked too
+    for (const d of await page.locator('details').all()) await d.evaluate(e => { (e as HTMLDetailsElement).open = true })
+    await page.waitForTimeout(600)
     const text = await page.locator('main').innerText()
     expect(text.match(IPV4)?.[0] ?? null, 'raw IP address in UI').toBeNull()
     // no "undefined"/"NaN" artefacts
@@ -50,9 +50,16 @@ test('demo run and reveal flow', async ({ page }) => {
 })
 
 test('explorer investigation drawer', async ({ page }) => {
-  await page.goto('/explorer')
+  await page.goto('/explore')
   const first = page.locator('table.t tbody tr.click').first()
   await first.click()
   await page.getByRole('button', { name: 'Open investigation' }).click()
   await expect(page.getByText('Incident timeline')).toBeVisible({ timeout: 20_000 })
+})
+
+test('old v1 links redirect to the new tabs', async ({ page }) => {
+  for (const [from, to] of [['/how', '/'], ['/model', '/results'], ['/research', '/results'], ['/explorer', '/explore']]) {
+    await page.goto(from)
+    await expect(page).toHaveURL(new RegExp(`${to.replace('/', '\\/')}$`))
+  }
 })

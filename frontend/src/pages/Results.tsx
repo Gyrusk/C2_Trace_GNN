@@ -1,128 +1,100 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { Download } from 'lucide-react'
 import { useState } from 'react'
-import { fmtDur, fmtN, fmtP, fmt3, MODEL_LABEL, MODEL_ORDER, useApi } from '../api/client'
-import { BarH, CurveChart, DelayDots } from '../charts/Charts'
-import { ErrorBox, Loading, Panel, Seg, Stat } from '../components/common'
+import { fmtDur, MODEL_LABEL, MODEL_ORDER, useApi } from '../api/client'
+import { ErrorBox, Loading, Seg } from '../components/common'
+import { CountUp, Reveal, SplitHeading } from '../fx/motion'
+import Model from './Model'
+import Research from './Research'
+import ResultsDetail, { COLORS } from './ResultsDetail'
 
-const COLORS: Record<string, string> = { tgn: 'var(--accent)', sage_lstm: 'var(--baseline-1)', sage_static: 'var(--baseline-2)', rf: '#8E8270', mlp_flow: 'var(--baseline-3)' }
-const SPLIT_LABEL: Record<string, string> = { config_a: 'Config A', config_b: 'Config B (reversed)' }
+const frac = (s?: string) => { const [a, b] = (s ?? '0/0').split('/').map(Number); return [a || 0, b || 0] }
+const median = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b); return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : null }
+const SHORT: Record<string, string> = { tgn: 'TGN + MLP (ours)', sage_lstm: 'GraphSAGE + LSTM', sage_static: 'Static GraphSAGE', rf: 'Random Forest', mlp_flow: 'Flow MLP' }
+const WHAT: Record<string, string> = {
+  tgn: 'Graph network with memory: learns from the timed sequence of conversations.',
+  sage_lstm: 'Graph snapshots every 2 min, read in sequence by an LSTM.',
+  sage_static: 'One graph snapshot at a time, no memory of the past.',
+  rf: 'Classic machine learning on hand-made behaviour features.',
+  mlp_flow: 'Looks at single connections only, no graph, no history.',
+}
 
-function csvDownload(name: string, rows: (string | number | null | undefined)[][]) {
-  const blob = new Blob([rows.map(r => r.map(v => v == null ? '' : `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv' })
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click()
+interface Row { tp: number; pos: number; fp: number; neg: number; delay: number | null; ap: number | null; cells: Record<string, string> }
+
+function fromLofo(L: any): Row | null {
+  if (!L?.folds) return null
+  let tp = 0, pos = 0, fp = 0, neg = 0; const cells: Record<string, string> = {}; const d: number[] = []
+  for (const [f, v] of Object.entries<any>(L.folds)) {
+    if (v.status !== 'ok') continue
+    const [a, b] = frac(v.detected), [c, e] = frac(v.false_positive_hosts)
+    tp += a; pos += b; fp += c; neg += e; cells[f] = v.detected
+    if (v.median_delay_malicious_s != null) d.push(v.median_delay_malicious_s)
+  }
+  return { tp, pos, fp, neg, delay: median(d), ap: L.ckpt_ap?.mean ?? null, cells }
+}
+function fromSplit(r: any): Row | null {
+  if (r?.status !== 'ok') return null
+  const h = r.test.host
+  return { tp: h.tp, pos: h.positives, fp: h.fp, neg: h.negatives, delay: r.test.timing.delay_malicious_s.median, ap: h.pr_auc_ap, cells: {} }
 }
 
 export default function Results() {
   const res = useApi<any>('/results')
-  const curves = useApi<any>('/results/curves')
   const lofo = useApi<any>('/results/lofo')
-  const abl = useApi<any>('/results/ablations')
-  const hosts = useApi<any>('/results/hosts')
-  const [split, setSplit] = useState('config_a')
-  const [level, setLevel] = useState<'host' | 'checkpoint'>('host')
-  const [cm, setCm] = useState('tgn')
-  const [curveKind, setCurveKind] = useState<'pr' | 'roc'>('pr')
-  if (res.isLoading) return <div className="page"><Loading h={400} /></div>
+  const [view, setView] = useState<'lofo' | 'config_a' | 'config_b'>('lofo')
+  if (res.isLoading || lofo.isLoading) return <div className="page"><Loading h={400} /></div>
   if (res.error) return <div className="page"><ErrorBox error={res.error} what="No results yet" /></div>
-  const S = res.data.splits[split] ?? {}
-  const models = MODEL_ORDER.filter(m => S[m])
-  const t = S.tgn?.status === 'ok' ? S.tgn.test : null
-  const sel = S[cm]?.status === 'ok' ? S[cm].test : null
-  const conf = sel ? (level === 'host' ? sel.host : sel.checkpoint.malicious) : null
-  const allRows = () => {
-    const rows: any[][] = [['split', 'model', 'status', 'host_detected', 'host_fp', 'host_precision', 'host_recall', 'host_f1', 'host_fpr', 'host_pr_auc_ap', 'host_roc_auc', 'ckpt_precision', 'ckpt_recall', 'ckpt_f1', 'ckpt_fpr', 'ckpt_pr_auc_ap', 'ckpt_roc_auc', 'median_delay_suspicious_s', 'median_delay_malicious_s', 'lower_logit', 'upper_logit', 'test_scenarios']]
-    for (const [sp, ms] of Object.entries<any>(res.data.splits)) for (const m of MODEL_ORDER) {
-      const r = ms[m]; if (!r) continue
-      if (r.status !== 'ok') { rows.push([sp, m, r.status]); continue }
-      const h = r.test.host, c = r.test.checkpoint.malicious
-      rows.push([sp, m, 'ok', h.detected, h.false_positive_hosts, h.precision, h.recall, h.f1, h.fpr, h.pr_auc_ap, h.roc_auc, c.precision, c.recall, c.f1, c.fpr, c.pr_auc_ap, c.roc_auc,
-        r.test.timing.delay_suspicious_s.median, r.test.timing.delay_malicious_s.median, r.thresholds.lower_logit, r.thresholds.upper_logit, r.split_def.test.join(' ')])
-    }
-    return rows
-  }
+  const rows: Record<string, Row | null> = Object.fromEntries(MODEL_ORDER.map(m => [m, view === 'lofo' ? fromLofo(lofo.data?.[m]) : fromSplit(res.data.splits?.[view]?.[m])]))
+  const fams = Object.keys(lofo.data?.tgn?.folds ?? {})
+  const t = rows.tgn
   return (
-    <div className="page">
-      <div className="page-head"><div><div className="caps">Evaluation</div><h1>Results</h1>
-        <p>Measured on held-out capture scenarios. Host-level numbers are the primary operational result; checkpoint numbers are reported separately because checkpoints of the same host are correlated.</p></div>
-        <div className="row"><Seg value={split} onChange={setSplit} options={Object.keys(SPLIT_LABEL).map(v => ({ v, l: SPLIT_LABEL[v] }))} label="Split" />
-          <button className="btn" onClick={() => csvDownload('c2trace_results.csv', allRows())}><Download size={14} /> All results CSV</button></div>
+    <div className="page" style={{ maxWidth: 1240 }}>
+      <div style={{ margin: '24px 0 28px' }}>
+        <span className="eyebrow">Results</span>
+        <SplitHeading>How well does it work?</SplitHeading>
+        <p className="muted" style={{ fontSize: 17, maxWidth: 760, marginTop: 12 }}>We judge each computer as a whole: did the model ever raise a red alert for it? Five models get exactly the same data and the same alert rule, and every test uses recordings the model never trained on.</p>
       </div>
 
-      <section><h2>Results at a glance · TGN + MLP · {SPLIT_LABEL[split]}</h2>
-        <p className="lede muted small">Test scenarios: {S.tgn?.split_def?.test?.join(', ') ?? '—'}. Thresholds from validation scenarios {S.tgn?.split_def?.val?.join(', ') ?? '—'}.</p>
-        {t ? <div className="grid stats5">
-          <Stat value={`${t.host.tp} of ${t.host.positives}`} label={`infected hosts detected (95% CI ${fmtP(t.host.detection_rate_ci95?.[0], 0)}–${fmtP(t.host.detection_rate_ci95?.[1], 0)})`} />
-          <Stat value={`${t.host.fp} of ${t.host.negatives}`} label={`normal workstations falsely flagged (CI ${fmtP(t.host.normal_fpr_ci95?.[0], 0)}–${fmtP(t.host.normal_fpr_ci95?.[1], 0)})`} />
-          <Stat value={fmt3(t.host.precision)} label="host precision" />
-          <Stat value={fmt3(t.host.pr_auc_ap)} label="host PR-AUC (average precision)" />
-          <Stat value={fmtDur(t.timing.delay_malicious_s.median)} denom={`${t.timing.delay_malicious_s.n} hosts`} label="median onset → Malicious" />
-        </div> : <div className="empty">TGN not evaluated on this split.</div>}
-      </section>
-
-      <div className="grid g2 section">
-        <Panel title="Confusion matrix" right={<div className="row"><Seg value={level} onChange={setLevel} options={[{ v: 'host', l: 'Hosts' }, { v: 'checkpoint', l: 'Checkpoints' }]} label="Level" />
-          <select value={cm} onChange={e => setCm(e.target.value)} aria-label="Model">{models.map(m => <option key={m} value={m}>{MODEL_LABEL[m]}</option>)}</select></div>}>
-          {conf ? <><table className="t" style={{ maxWidth: 420 }}><thead><tr><th /><th className="num">Flagged Malicious</th><th className="num">Not flagged</th></tr></thead><tbody>
-            <tr><td>Infected {level === 'host' ? 'hosts' : 'checkpoints'}</td><td className="num"><b>{fmtN(conf.tp)}</b> detected</td><td className="num">{fmtN(conf.fn)} missed</td></tr>
-            <tr><td>Normal {level === 'host' ? 'workstations' : 'checkpoints'}</td><td className="num">{fmtN(conf.fp)} false alarms</td><td className="num">{fmtN(conf.tn)} correctly clear</td></tr></tbody></table>
-            <p className="small muted" style={{ marginTop: 8 }}>{level === 'host' ? 'A host counts as flagged if any of its eligible checkpoints reaches the Malicious threshold.' : `A checkpoint is one host score every 120 s. Prevalence ${fmtP(conf.prevalence)}; P ${fmt3(conf.precision)}, R ${fmt3(conf.recall)}, F1 ${fmt3(conf.f1)}, FPR ${fmtP(conf.fpr, 2)}.`}</p></>
-            : <div className="empty">Not evaluated.</div>}
-        </Panel>
-        <Panel title="Model comparison (test)">
-          {(['recall', 'precision', 'pr_auc_ap', 'fpr'] as const).map(k => <div key={k} style={{ marginBottom: 8 }}>
-            <div className="caps">{{ recall: 'Host detection rate', precision: 'Host precision', pr_auc_ap: 'Host PR-AUC (AP)', fpr: 'Normal-host false-positive rate (lower is better)' }[k]}</div>
-            <BarH rows={models.map(m => ({ label: MODEL_LABEL[m], value: S[m].status === 'ok' ? S[m].test.host[k] : null, color: COLORS[m],
-              note: S[m].status === 'ok' && (k === 'recall' || k === 'fpr') ? `${k === 'recall' ? S[m].test.host.detected : S[m].test.host.false_positive_hosts}` : undefined }))} />
-          </div>)}
-          <div className="caps">Checkpoint F1 (Malicious tier)</div>
-          <BarH rows={models.map(m => ({ label: MODEL_LABEL[m], value: S[m].status === 'ok' ? S[m].test.checkpoint.malicious.f1 : null, color: COLORS[m] }))} />
-        </Panel>
+      <div className="row" style={{ marginBottom: 18 }}>
+        <Seg value={view} onChange={setView} label="Test" options={[{ v: 'lofo', l: 'Unseen malware families' }, { v: 'config_a', l: 'Split A' }, { v: 'config_b', l: 'Split B (reversed)' }]} />
+        <span className="muted small">{view === 'lofo' ? 'Main test: each family is left out of training, then tested (6 rounds, summed).' : view === 'config_a' ? 'Train on 3 recordings, test on 7 others.' : 'Train on 5 recordings, test on 5 others.'}</span>
       </div>
 
-      <section className="section"><div className="row"><h2>ROC and precision–recall curves (checkpoints, Config A test)</h2><span className="spacer" />
-        <Seg value={curveKind} onChange={setCurveKind} options={[{ v: 'pr', l: 'Precision–recall' }, { v: 'roc', l: 'ROC' }]} label="Curve" /></div>
-        <p className="lede small">Only about {fmtP(res.data.splits.config_a?.tgn?.test?.checkpoint?.malicious?.prevalence)} of test checkpoints are infected, so ROC-AUC can look high while many alerts are false; precision–recall shows that trade-off directly. PR-AUC is average precision.</p>
-        <Panel>{curves.data ? <div className="grid g2"><CurveChart kind={curveKind} series={MODEL_ORDER.filter(m => curves.data[m]?.roc).map(m => {
-          const c = curves.data[m]; return curveKind === 'roc' ? { name: MODEL_LABEL[m], color: COLORS[m], x: c.roc.fpr, y: c.roc.tpr, thr: c.roc.threshold, width: m === 'tgn' ? 2.4 : 1.3 } : { name: MODEL_LABEL[m], color: COLORS[m], x: c.pr.recall, y: c.pr.precision, thr: c.pr.threshold, width: m === 'tgn' ? 2.4 : 1.3 } })} />
-          <table className="t small"><thead><tr><th>Model</th><th className="num">Checkpoint PR-AUC</th><th className="num">ROC-AUC</th><th className="num">Host PR-AUC</th><th className="num">Host ROC-AUC</th></tr></thead><tbody>
-            {MODEL_ORDER.filter(m => res.data.splits.config_a[m]?.status === 'ok').map(m => { const r = res.data.splits.config_a[m].test; return <tr key={m}><td><span className="dot" style={{ background: COLORS[m], marginRight: 6 }} />{MODEL_LABEL[m]}</td>
-              <td className="num mono">{fmt3(r.checkpoint.malicious.pr_auc_ap)}</td><td className="num mono">{fmt3(r.checkpoint.malicious.roc_auc)}</td><td className="num mono">{fmt3(r.host.pr_auc_ap)}</td><td className="num mono">{fmt3(r.host.roc_auc)}</td></tr> })}</tbody></table></div> : <Loading />}</Panel>
-      </section>
+      <Reveal className="score-grid" stagger={0.08} key={view}>
+        {MODEL_ORDER.map(m => { const r = rows[m]; return (
+          <div key={m} className={`score-card ${m === 'tgn' ? 'main' : ''}`}>
+            <div className="model"><span className="sw" style={{ background: COLORS[m] }} />{SHORT[m]}</div>
+            {r ? <>
+              <div className="big-num" style={{ fontSize: 40 }}><CountUp to={r.tp} />/{r.pos}</div>
+              <div className="big-label" style={{ marginTop: 4, marginBottom: 12 }}>infected computers caught</div>
+              <div className="kv"><span>False alarms</span><b>{r.fp}/{r.neg}</b></div>
+              <div className="kv"><span>Time to red alert</span><b>{fmtDur(r.delay)}</b></div>
+              <div className="kv"><span>{view === 'lofo' ? 'Ranking quality (AP)' : 'Host PR-AUC'}</span><b>{r.ap == null ? '—' : r.ap.toFixed(2)}</b></div>
+              <p className="small muted" style={{ marginTop: 10, marginBottom: 0 }}>{WHAT[m]}</p>
+            </> : <p className="muted">Not evaluated</p>}
+          </div>) })}
+      </Reveal>
 
-      <section className="section"><h2>Detection timing (TGN, Config A test)</h2>
-        <p className="lede small">For each infected host: time from its first labelled malicious flow (reference onset, not infection time) to its first Suspicious (amber) and first Malicious (red) checkpoint. Intervals are paired per host.</p>
-        <Panel>{hosts.data?.tgn ? <>
-          <DelayDots rows={hosts.data.tgn.filter((h: any) => h.y_host === 1).map((h: any) => ({ label: h.pseudonym, sus: h.delay_suspicious_s, mal: h.delay_malicious_s }))} />
-          {t && <p className="small">Median onset → Suspicious {fmtDur(t.timing.delay_suspicious_s.median)} (n={t.timing.delay_suspicious_s.n}, range {fmtDur(t.timing.delay_suspicious_s.min)}–{fmtDur(t.timing.delay_suspicious_s.max)}); onset → Malicious {fmtDur(t.timing.delay_malicious_s.median)} (n={t.timing.delay_malicious_s.n}); median paired Suspicious → Malicious interval {fmtDur(t.timing.warning_to_detection_s.median)}. Never Suspicious: {t.timing.never_suspicious}; never Malicious: {t.timing.never_malicious}.</p>}
-        </> : <Loading />}</Panel>
-      </section>
+      {view === 'lofo' && fams.length > 0 && <Reveal className="panel section" style={{ padding: 24 }}>
+        <h2 style={{ marginBottom: 6 }}>Family by family</h2>
+        <p className="muted" style={{ marginBottom: 16 }}>Infected computers caught when that family was completely unseen during training. Greener = more caught.</p>
+        <div className="table-wrap"><table className="t fam-table"><thead><tr><th>Model</th>{fams.map(f => <th key={f} className="num">{f}</th>)}</tr></thead>
+          <tbody>{MODEL_ORDER.map(m => <tr key={m}><td style={{ fontWeight: m === 'tgn' ? 700 : 500 }}><span className="dot" style={{ background: COLORS[m], marginRight: 8 }} />{SHORT[m]}</td>
+            {fams.map(f => { const v = rows[m]?.cells[f]; const [a, b] = frac(v); const p = b ? a / b : 0
+              return <td key={f} className="num"><span className="heat" style={{ background: v ? `color-mix(in srgb, #8ED8BE ${Math.round(p * 100)}%, #FFE3D3)` : 'transparent' }}>{v ?? '—'}</span></td> })}</tr>)}</tbody></table></div>
+      </Reveal>}
 
-      <section className="section"><h2>Unseen malware families (leave-one-family-out)</h2>
-        <p className="lede small">Each fold removes one whole family from training, validation and threshold selection, then tests on it. Mean and standard deviation are across folds; families contribute very few hosts, so per-fold results are noisy.</p>
-        {lofo.data ? <Panel bodyClass=""><div className="table-wrap"><table className="t"><thead><tr><th>Held-out family</th><th>Test scenarios</th>{MODEL_ORDER.map(m => <th key={m} className="num">{MODEL_LABEL[m].replace(' (proposed)', '')}<br /><span className="muted">detected · FP · ckpt AP · delay</span></th>)}</tr></thead>
-          <tbody>{Object.keys(lofo.data.tgn?.folds ?? lofo.data.rf?.folds ?? {}).map(f => <tr key={f}><td>{f}</td><td className="mono small">{(lofo.data.rf?.folds[f]?.test_scenarios ?? lofo.data.tgn?.folds[f]?.test_scenarios ?? []).join(', ')}</td>
-            {MODEL_ORDER.map(m => { const r = lofo.data[m]?.folds[f]; return <td key={m} className="num mono small">{r?.status === 'ok' ? <>{r.detected} · {r.false_positive_hosts} · {fmt3(r.ckpt_ap)} · {fmtDur(r.median_delay_malicious_s)}</> : <span className="muted">not evaluated</span>}</td> })}</tr>)}
-            <tr><td><b>Mean ± sd</b></td><td className="small muted">across folds</td>{MODEL_ORDER.map(m => { const L = lofo.data[m]; return <td key={m} className="num mono small">{L?.detection_rate ? <>det {fmtP(L.detection_rate.mean, 0)}±{fmtP(L.detection_rate.std, 0)} · FPR {fmtP(L.normal_fpr?.mean, 0)} · AP {fmt3(L.ckpt_ap?.mean)}</> : '—'}</td> })}</tr>
-            <tr><td>S07 Sogou (auxiliary stress test)</td><td className="mono small">S07</td>{MODEL_ORDER.map(m => { const a = lofo.data[m]?.s07_auxiliary; return <td key={m} className="num mono small">{a ? <>{a.host.detected} · {a.host.false_positive_hosts} · {fmt3(a.checkpoint.malicious.pr_auc_ap)}</> : '—'}</td> })}</tr>
-          </tbody></table></div></Panel> : <Loading />}
-      </section>
+      <Reveal className="section"><div className="honest" style={{ marginTop: 0 }}>
+        <b>In plain words.</b> {t ? <>Our TGN caught {t.tp} of {t.pos} infected computers with {t.fp} false alarms out of {t.neg} normal ones{view === 'lofo' ? ' on malware families it had never seen' : ''}. </> : null}
+        The Random Forest baseline is equally strong or stronger on this small dataset, and the graph models (TGN and GraphSAGE) clearly beat the flow-only MLP — so the <i>behaviour over time</i> is what matters.
+        Neris was the hardest family: the model ranked its bots correctly but its strict red threshold fired late or not at all.
+      </div></Reveal>
 
-      <section className="section"><h2>Efficiency (Config A, measured)</h2>
-        <Panel bodyClass=""><table className="t"><thead><tr><th>Model</th><th className="num">Training time</th><th className="num">Test inference</th><th className="num">Parameters</th><th className="num">Peak process RSS</th><th className="num">Peak GPU memory</th></tr></thead>
-          <tbody>{MODEL_ORDER.map(m => { const e = res.data.efficiency?.[m]; return <tr key={m}><td>{MODEL_LABEL[m]}</td>{e ? <><td className="num mono">{fmtDur(e.train_seconds)}</td><td className="num mono">{fmtDur(e.test_infer_seconds)}</td>
-            <td className="num mono">{fmtN(e.parameters)}</td><td className="num mono">{e.peak_rss_mb ? `${fmtN(e.peak_rss_mb)} MB` : '—'}</td><td className="num mono">{e.cuda_peak_mb ? `${fmtN(e.cuda_peak_mb)} MB` : '—'}</td></> : <td colSpan={5} className="muted">not evaluated</td>}</tr> })}</tbody></table>
-          <p className="small muted" style={{ padding: '8px 12px' }}>Hardware: {res.data.efficiency?.tgn?.hardware?.gpu ?? '—'}, {res.data.efficiency?.tgn?.hardware?.platform ?? ''}. Random Forest trains on CPU; neural models on GPU. TGN inference time includes replaying every event of the test captures.</p></Panel>
-      </section>
-
-      <section className="section"><h2>Ablation studies (TGN variants, Config A)</h2>
-        {abl.data ? <Panel bodyClass=""><table className="t"><thead><tr><th>Variant</th><th className="num">Host PR-AUC</th><th className="num">Detected</th><th className="num">Normal FP</th><th className="num">Checkpoint F1</th><th className="num">Median delay</th><th className="num">Training time</th><th className="num">Test inference</th><th className="num">Peak GPU</th></tr></thead>
-          <tbody>{['full', 'no_time', 'no_edge', 'no_memory', 'no_beacon', 'no_hostfeat', 'k5', 'k30', 'focal'].filter(k => abl.data[k]).map(k => { const a = abl.data[k]; return <tr key={k}><td>{a.label}</td>
-            {a.status === 'ok' ? <><td className="num mono">{fmt3(a.test.host.pr_auc_ap)}</td><td className="num mono">{a.test.host.detected}</td><td className="num mono">{a.test.host.false_positive_hosts}</td><td className="num mono">{fmt3(a.test.checkpoint.malicious.f1)}</td>
-              <td className="num mono">{fmtDur(a.test.timing.delay_malicious_s.median)}</td><td className="num mono">{fmtDur(a.efficiency?.train_seconds)}</td><td className="num mono">{fmtDur(a.efficiency?.test_infer_seconds)}</td><td className="num mono">{a.efficiency?.cuda_peak_mb ? `${fmtN(a.efficiency.cuda_peak_mb)} MB` : '—'}</td></>
-              : <td colSpan={8} className="muted">Not evaluated</td>}</tr> })}</tbody></table></Panel> : <Loading />}
-        <p className="small muted" style={{ marginTop: 6 }}>Static vs temporal and snapshot vs continuous-time comparisons are the Static GraphSAGE and Snapshot GraphSAGE + LSTM rows of the model comparison above.</p>
-      </section>
+      <h2 className="section" style={{ marginBottom: 4 }}>For examiners</h2>
+      <p className="muted">Every detailed number, curve and design choice — folded away so the main page stays simple.</p>
+      <details className="more"><summary>All metrics, curves, detection timing, efficiency and ablations</summary><div className="more-body"><ResultsDetail /></div></details>
+      <details className="more"><summary>Model architecture, training curves and calibration</summary><div className="more-body"><Model /></div></details>
+      <details className="more"><summary>Background, literature, research questions and limitations</summary><div className="more-body"><Research /></div></details>
+      <p className="small muted" style={{ marginTop: 18 }}>{MODEL_LABEL.tgn}: all numbers above are read from the evaluation files produced by the training scripts.</p>
     </div>
   )
 }

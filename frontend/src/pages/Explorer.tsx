@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { fmtBytes, fmtClock, fmtDur, fmtN, fmtTs, useApi, type GEdge, type GraphResp, type HostDetail, type HostList, type HostTimeline } from '../api/client'
+import { fmtBytes, fmtClock, fmtDur, fmtN, fmtTs, useApi, type GEdge, type GraphResp, type HostDetail, type HostList, type HostTimeline, type Scenario } from '../api/client'
 import { ActivityBars, ScoreChart } from '../charts/Charts'
 import { ErrorBox, Loading, Panel, Seg, TierTag, TruthTag, useUi } from '../components/common'
 import { InvestigationDrawer } from '../components/Investigation'
@@ -20,6 +20,7 @@ export default function Explorer() {
   useEffect(() => { const h = params.get('host'); if (h && h.slice(0, 3) !== scenario) setScenario(h.slice(0, 3)) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { setPage(1); if (sel && sel.slice(0, 3) !== scenario) setSel(null) }, [scenario]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { setFlowPage(1); if (sel) setParams({ host: sel }, { replace: true }) }, [sel]) // eslint-disable-line react-hooks/exhaustive-deps
+  const scs = useApi<Scenario[]>('/scenarios')
   const hosts = useApi<HostList>(`/hosts?scenario=${scenario}&scope=${scope}&page=${page}&page_size=40${tier ? `&tier=${tier}` : ''}${search ? `&search=${encodeURIComponent(search)}` : ''}`)
   const g = useApi<GraphResp>(`/graph?scenario=${scenario}&max_nodes=90`)
   const d = useApi<HostDetail>(sel ? `/hosts/${sel}` : null)
@@ -28,8 +29,15 @@ export default function Explorer() {
   return (
     <div className="page">
       <div className="page-head">
-        <div><div className="caps">Investigation tool</div><h1>Traffic Explorer</h1><p>Browse hosts in a capture, inspect their communication and model scores, and open an investigation for any scored workstation.</p></div>
-        <label className="row small"><input type="checkbox" checked={showTruth} onChange={e => setShowTruth(e.target.checked)} />Show ground truth</label>
+        <div><span className="eyebrow">Explore a recording</span><h1>Who is talking to whom?</h1>
+          <p>Pick a recording, click any computer in the list or the graph, and see its threat score over time. Red computers can be investigated: we trace back what they did before the alert.</p></div>
+        <div className="row">
+          <label className="field">Recording
+            <select value={scenario} onChange={e => setScenario(e.target.value)} aria-label="Selected scenario">
+              {(scs.data ?? []).filter(s => s.available).map(s => <option key={s.id} value={s.id}>{s.id} · {s.family}</option>)}
+            </select></label>
+          <label className="row small chip" style={{ alignSelf: 'flex-end' }}><input type="checkbox" checked={showTruth} onChange={e => setShowTruth(e.target.checked)} />Show true answer</label>
+        </div>
       </div>
       <div className="explorer">
         <Panel title="Host directory" right={<Seg value={scope} onChange={v => { setScope(v); setPage(1) }} options={[{ v: 'scored', l: 'Scored' }, { v: 'internal', l: 'Internal' }]} label="Host scope" />} bodyClass="scroll">

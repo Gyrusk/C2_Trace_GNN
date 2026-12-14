@@ -1,34 +1,45 @@
-/* C2-TRACE design tokens — loaded last so they win over any other global stylesheet. See DESIGN.md. */
+/* C2-TRACE design tokens (v2, pastel/airy) — loaded last so they win. See DESIGN.md. Previous palette: archive/dashboard-v1. */
 :root {
-  --background: #F5F5F1;
+  --background: #F5F8FD;
   --surface: #FFFFFF;
-  --surface-muted: #EBEEEA;
-  --text: #202723;
-  --text-secondary: #59635D;
-  --border: #D9DFD9;
+  --surface-muted: #EDF3FB;
+  --glass: rgba(255, 255, 255, 0.72);
+  --text: #1B2A44;
+  --text-secondary: #5B6B86;
+  --border: #DCE5F2;
 
-  --accent: #2C675D;
-  --accent-muted: #E2EDE8;
+  /* baby blue family: --accent is the readable shade, --sky the soft fill */
+  --accent: #3A78C9;
+  --accent-muted: #E3EEFC;
+  --sky: #A9CDF2;
+  --lavender: #BCAEF3;
+  --mint: #A3DFCB;
+  --peach: #FFCDB0;
+  --blush: #F7C6D6;
 
-  --warning: #B77928;
-  --warning-muted: #FFF3DD;
+  --warning: #D98B2B;
+  --warning-muted: #FFF1DF;
 
-  --danger: #B3423E;
-  --danger-muted: #FBE8E5;
+  --danger: #DB5A79;
+  --danger-muted: #FDE7EE;
 
-  --normal: #87968C;
-  --graph-edge: #BAC4BC;
+  --normal: #9CAECB;
+  --graph-edge: #CAD8EC;
 
-  --baseline-1: #6F7C74;
-  --baseline-2: #9AA59E;
-  --baseline-3: #C3CBC5;
+  --baseline-1: #9B8CE6;   /* snapshot GraphSAGE + LSTM: lavender */
+  --baseline-2: #6FC7AC;   /* static GraphSAGE: mint */
+  --baseline-3: #C3CEDF;   /* non-temporal MLP: grey-blue */
+  --baseline-rf: #F2A97C;  /* random forest: peach */
 
-  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
-  --radius: 6px;
-  --gutter: 24px;
-  --nav-h: 52px;
-  --shadow-float: 0 4px 16px rgba(32, 39, 35, 0.10);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --gutter: 28px;
+  --nav-h: 72px;
+  --shadow-soft: 0 10px 40px -12px rgba(58, 120, 201, 0.25);
+  --shadow-float: 0 18px 50px -20px rgba(27, 42, 68, 0.30);
+  --grad-sky: linear-gradient(120deg, #7DB4EE 0%, #A99BF0 50%, #F4A9C4 100%);
 }
