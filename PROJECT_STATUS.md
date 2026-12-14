@@ -89,3 +89,12 @@ Ablations (Config A, host AP / detected / FP): full 0.849, 5/20, 0/21 · no_time
 
 ## Blockers
 None. Known weakness: small host counts → wide confidence intervals.
+
+
+## 2026-12-14 — Dashboard v3 (editorial redesign)
+- The user found v2 (pastel, Vanta) looked "AI-generated". Rebuilt in the style of checklist.design: paper ground, Hanken Grotesk, flat panels, one accent colour (baby blue), no status pills or badges.
+- 5 tabs: Overview (`/`), How it works (`/method`, new), Live demo, Explore, Results (bar-chart comparison).
+- New hero figure from real data: `scripts/prepare_story.py` writes `artifacts/demo_cache/story.json`, served at `GET /api/story` (anonymised; covered by tests/test_api.py).
+- Checks: Playwright 32/32 at 4 viewports, pytest 27 passed.
+- Revert: tag `dashboard-v2-pastel` (v2) or `dashboard-v1` / `archive/dashboard-v1` (v1). See DESIGN.md.
+- Still NOT pushed to GitHub: waiting on the user's decision (large model files and README IPs in data/manifests/hosts_labelled.json).

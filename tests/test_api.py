@@ -39,6 +39,7 @@ def test_status_and_scenarios(client):
     "/api/hosts/S11-h000002",
     "/api/hosts/S11-h000002/timeline?page_size=100",
     "/api/hosts/S11-h000002/neighbours",
+    "/api/story",
 ])
 def test_responses_are_anonymised(client, path):
     r = client.get(path)

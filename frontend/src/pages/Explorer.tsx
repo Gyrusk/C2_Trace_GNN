@@ -29,8 +29,8 @@ export default function Explorer() {
   return (
     <div className="page">
       <div className="page-head">
-        <div><span className="eyebrow">Explore a recording</span><h1>Who is talking to whom?</h1>
-          <p>Pick a recording, click any computer in the list or the graph, and see its threat score over time. Red computers can be investigated: we trace back what they did before the alert.</p></div>
+        <h1>Who is talking to whom?</h1>
+        <p className="muted">Pick a recording, click any computer in the list or the graph, and see its threat score over time. Red computers can be investigated: we trace back what they did before the alert.</p>
         <div className="row">
           <label className="field">Recording
             <select value={scenario} onChange={e => setScenario(e.target.value)} aria-label="Selected scenario">

@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 
 const PAGES = [
-  { path: '/', heading: /Catching infected computers/ },
+  { path: '/', heading: /rhythm of their traffic/ },
+  { path: '/method', heading: 'How it works' },
   { path: '/demo', heading: 'Can it find the infected computer?' },
   { path: '/explore', heading: 'Who is talking to whom?' },
   { path: '/results', heading: 'How well does it work?' },
@@ -58,7 +59,7 @@ test('explorer investigation drawer', async ({ page }) => {
 })
 
 test('old v1 links redirect to the new tabs', async ({ page }) => {
-  for (const [from, to] of [['/how', '/'], ['/model', '/results'], ['/research', '/results'], ['/explorer', '/explore']]) {
+  for (const [from, to] of [['/how', '/method'], ['/model', '/method'], ['/research', '/results'], ['/explorer', '/explore']]) {
     await page.goto(from)
     await expect(page).toHaveURL(new RegExp(`${to.replace('/', '\\/')}$`))
   }

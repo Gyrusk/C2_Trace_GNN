@@ -263,6 +263,15 @@ class DemoRun(BaseModel):
     mode: Literal["replay", "fresh"] = "replay"
 
 
+@router.get("/story")
+def story():
+    """Hero figure data: one bot's real connection rhythm vs a normal workstation (scripts/prepare_story.py)."""
+    s = store.jload(store.ART / "demo_cache" / "story.json")
+    if not s:
+        err(503, "not_ready", "Story data not prepared (run scripts/prepare_story.py)")
+    return s
+
+
 @router.get("/demo/cases")
 def demo_cases():
     idx = store.jload(store.ART / "demo_cache" / "case_index.json")

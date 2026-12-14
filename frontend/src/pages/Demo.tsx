@@ -70,8 +70,8 @@ export default function Demo() {
   return (
     <div className="page">
       <div className="page-head">
-        <div><span className="eyebrow">Live demo · recorded traffic</span><h1>Can it find the infected computer?</h1>
-          <p>1. Pick a random slice of real recorded traffic. 2. Let the models judge every computer in it. 3. Reveal the true answer and see who was right. Click any computer to investigate it.</p></div>
+        <h1>Can it find the infected computer?</h1>
+        <p className="muted">Pick a random slice of real recorded traffic, let the models judge every computer in it, then reveal the true answer. Click any computer to investigate it.</p>
         <div className="row">
           {last && !shown && <button className="btn" onClick={() => run.mutate({ scenario: last.scenario, start: last.start, duration_s: last.end - last.start, models: Object.keys(last.results), mode: 'replay' })}>Restore last demo</button>}
           <button className="btn" onClick={reset}><RotateCcw size={14} /> Reset demo</button>

@@ -1,14 +1,17 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { ArrowRight, EyeOff, Radio, Waves } from 'lucide-react'
+import { gsap } from 'gsap'
+import { ArrowRight, Binary, BrainCircuit, Database, FlaskConical, GitCompareArrows, Network, RotateCcw, ShieldCheck, Timer } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useApi } from '../api/client'
-import { CountUp, GradientText, Reveal, SplitHeading, SpotlightCard, usePinnedSteps, VantaNet } from '../fx/motion'
+import { fmtN, useApi } from '../api/client'
+import { CountUp, reducedMotion, Reveal } from '../fx/motion'
 
-const frac = (s?: string) => { const [a, b] = (s ?? '0/0').split('/').map(Number); return [a || 0, b || 0] }
+export const frac = (s?: string) => { const [a, b] = (s ?? '0/0').split('/').map(Number); return [a || 0, b || 0] }
 const median = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b); return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : null }
-const mins = (s: number | null) => s == null ? '—' : s < 90 ? `${Math.round(s)} s` : `${(s / 60).toFixed(s < 600 ? 1 : 0)} min`
+export const dur = (s: number | null | undefined) => s == null ? '—' : s < 90 ? `${Math.round(s)} s` : s < 5400 ? `${(s / 60).toFixed(1)} min` : `${(s / 3600).toFixed(1)} h`
+const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`
 
-function lofoSummary(L: any) {
+export function lofoSummary(L: any) {
   if (!L?.folds) return null
   const folds = Object.entries<any>(L.folds).filter(([, f]) => f.status === 'ok')
   let tp = 0, pos = 0, fp = 0, neg = 0
@@ -17,135 +20,167 @@ function lofoSummary(L: any) {
 }
 
 export default function Story() {
+  const story = useApi<any>('/story')
   const ds = useApi<any>('/dataset/summary')
   const lofo = useApi<any>('/results/lofo')
-  const T = ds.data?.profile?.totals
-  const events = ds.data ? Object.values<any>(ds.data.preprocess ?? {}).reduce((a, s) => a + (s.retained_events ?? 0), 0) : 0
-  const scen = ds.data ? Object.keys(ds.data.preprocess ?? {}).length : 0
+  const res = useApi<any>('/results')
+  const abl = useApi<any>('/results/ablations')
+  const pre = Object.values<any>(ds.data?.preprocess ?? {})
+  const events = pre.reduce((a, s) => a + (s.retained_events ?? 0), 0)
+  const ckpts = Object.values<any>(ds.data?.checkpoints ?? {}).reduce((a, s) => a + (s.checkpoints ?? 0), 0)
   const tgn = lofoSummary(lofo.data?.tgn), rf = lofoSummary(lofo.data?.rf)
-  const how = usePinnedSteps(4)
+  const nModels = Object.keys(res.data?.splits?.config_a ?? {}).length
+  const nAbl = Object.entries<any>(abl.data ?? {}).filter(([k, a]) => k !== 'full' && a?.status === 'ok').length
+  const P = res.data?.tgn_model
 
   return (
-    <div>
-      {/* ---------- hero */}
+    <div className="wrap">
       <section className="hero">
-        <VantaNet className="hero-bg" />
-        <div className="hero-inner">
-          <Reveal y={20}><span className="eyebrow">Behaviour-based malware C2 detection</span></Reveal>
-          <SplitHeading by="words">Catching infected computers by <GradientText>how they talk,</GradientText> not what they say.</SplitHeading>
-          <Reveal y={20} delay={0.5}><p className="sub">Bots secretly “phone home” to the attacker’s command-and-control server. We watch the <b>pattern</b> of every computer’s conversations over time with a temporal graph neural network, and raise an alert when one starts behaving like a bot.</p></Reveal>
-          <Reveal y={20} delay={0.7} className="cta">
-            <Link className="btn primary" to="/demo">Watch it find a bot <ArrowRight size={16} /></Link>
-            <Link className="btn ghost" to="/results">See the results</Link>
-          </Reveal>
-        </div>
-        <div className="scroll-hint"><i />scroll</div>
+        <h1>We catch infected computers by the rhythm of their traffic.</h1>
+        <p className="sub">A bot has to keep in touch with the attacker’s server. Even when the content is hidden, that habit shows in who it talks to and when. A temporal graph neural network learns to spot it.</p>
       </section>
 
-      {/* ---------- 1. the problem */}
-      <section className="chapter">
-        <div className="chapter-head"><span className="eyebrow">1 · The problem</span>
-          <SplitHeading as="h2" scroll>Malware hides what it says. It can’t hide how it talks.</SplitHeading></div>
-        <Reveal className="cards3" stagger={0.12}>
-          <SpotlightCard color="rgba(169,205,242,.55)"><div className="ico" style={{ background: '#7DB4EE' }}><Radio size={22} /></div>
-            <h3>It has to phone home</h3><p className="muted">An infected computer (a “bot”) regularly checks in with the attacker’s command-and-control server to receive orders.</p></SpotlightCard>
-          <SpotlightCard color="rgba(188,174,243,.55)"><div className="ico" style={{ background: '#A99BF0' }}><EyeOff size={22} /></div>
-            <h3>The content is hidden</h3><p className="muted">Traffic is encrypted and servers change often, so blocklists and payload signatures miss new bots.</p></SpotlightCard>
-          <SpotlightCard color="rgba(247,198,214,.6)"><div className="ico" style={{ background: '#EE9DBA' }}><Waves size={22} /></div>
-            <h3>The rhythm gives it away</h3><p className="muted">Who it contacts, how often, how regularly and how that changes over time still leaks. That behaviour is what we learn from.</p></SpotlightCard>
+      {story.data && <RhythmFigure d={story.data} />}
+
+      <section className="sec">
+        <div className="sec-head"><h2>What’s inside</h2><p>Every number below is read from the project’s own output files — nothing is typed in by hand.</p></div>
+        <Reveal className="cards" stagger={0.05}>
+          {[
+            [Database, events ? fmtN(events) : '…', 'connections replayed in time order. A score at time t never sees anything after t.', 'Data engineering'],
+            [Timer, ckpts ? fmtN(ckpts) : '…', 'moments where each computer is scored — every 2 minutes it is active.', 'Pipeline'],
+            [BrainCircuit, P ? fmtN(P.parameters) : '…', 'parameters in our TGN, written from scratch in PyTorch: memory, GRU, time encoding, attention.', 'Deep learning'],
+            [Binary, P ? `${fmtN(P.test_events_per_second)}/s` : '…', 'events the trained model processes per second on a laptop GPU.', 'Efficiency'],
+            [FlaskConical, tgn ? String(tgn.folds.length) : '…', 'malware families tested “unseen”: removed from training and threshold tuning entirely.', 'Evaluation'],
+            [GitCompareArrows, nModels ? String(nModels) : '…', 'models compared under exactly the same data, splits and alert rule.', 'Baselines'],
+            [ShieldCheck, '3', 'risk tiers (clear, suspicious, malicious) with thresholds set on separate validation recordings.', 'Calibration'],
+            [Network, nAbl ? String(nAbl) : '…', 'ablation runs that switch off one part of the model to measure what it contributes.', 'Analysis'],
+          ].map(([I, v, t], i) => { const Icon = I as typeof Database; return (
+            <div className="card" key={i}><Icon className="ic" strokeWidth={1.5} /><div className="num-l">{v as string}</div><p>{t as string}</p></div>) })}
         </Reveal>
       </section>
 
-      {/* ---------- 2. the data */}
-      <section className="chapter" style={{ paddingTop: 20 }}>
-        <div className="chapter-head"><span className="eyebrow">2 · The data</span>
-          <SplitHeading as="h2" scroll>Real botnet traffic, recorded on a university network.</SplitHeading>
-          <Reveal><p>CTU-13 (Czech Technical University, 2011): real computers were infected on purpose and every connection was logged and labelled. We use only connection records — who talked to whom, when, and how much. No packet contents, no malware files.</p></Reveal></div>
-        <Reveal className="cards4" stagger={0.1}>
-          {[[events, 'network connections replayed in time order'], [scen, 'separate recordings'], [7, 'malware families (Neris, Rbot, Virut, …)'], [T ? T.infected_hosts + T.normal_workstations : 0, `computers judged (per recording): ${T?.infected_hosts ?? '—'} infected, ${T?.normal_workstations ?? '—'} normal`]].map(([v, l], i) =>
-            <SpotlightCard key={i}><div className="big-num">{ds.data ? <CountUp to={v as number} /> : '—'}</div><div className="big-label">{l}</div></SpotlightCard>)}
-        </Reveal>
-      </section>
-
-      {/* ---------- 3. how it works (pinned) */}
-      <section className="how" ref={how.ref}>
-        <div className="how-pin">
-          <div>
-            <span className="eyebrow">3 · How it works</span>
-            <h2 style={{ fontSize: 'clamp(30px,4vw,46px)', lineHeight: 1.08, margin: '0 0 26px' }}>Four steps from raw traffic to an alert you can explain.</h2>
-            <div className="how-steps">
-              {[['Record every connection', 'Each record says: computer A talked to B at time t and sent this many bytes.'],
-                ['Draw it as a living graph', 'Computers become dots, conversations become links — and every link carries a timestamp.'],
-                ['Remember each computer', 'Our temporal graph network keeps a small “memory” for every computer and updates it each time it talks, including how long since it last did.'],
-                ['Score, alert, investigate', 'Every 2 minutes each computer gets a threat score: green, amber or red. Then we trace back what it did before the alert.']].map(([h, p], i) =>
-                <div key={i} className={`how-step ${how.step === i ? 'on' : ''}`} onClick={() => how.setStep(i)}><h3><span className="n">{i + 1}</span>{h}</h3><p>{p}</p></div>)}
-            </div>
+      <section className="sec">
+        <div className="bento b3">
+          <div className="tile blue">
+            <div className="tile-head"><h2>Results</h2><Link className="more-link" to="/results">See all</Link></div>
+            {tgn ? <>
+              <div className="num-xl"><CountUp to={tgn.tp} />/{tgn.pos}</div>
+              <p style={{ margin: '8px 0 18px' }}>infected computers caught from {tgn.folds.length} malware families the model had never seen.</p>
+              <div className="chips"><span className="chip"><b>{tgn.fp}/{tgn.neg}</b> false alarms</span><span className="chip"><b>{dur(tgn.delay)}</b> typical time to alert</span></div>
+            </> : <p>Results not available.</p>}
           </div>
-          <div className="how-visual"><HowVisual step={how.step} /></div>
+          <div className="tile cream">
+            <div className="tile-head"><h2>The data</h2><Link className="more-link" to="/explore">Explore</Link></div>
+            <p style={{ marginBottom: 18 }}>13 recordings from a university network in 2011. Real computers were infected on purpose; every connection was logged and labelled.</p>
+            <div className="chips">{Object.entries<any>(ds.data?.profile?.scenarios ? groupFamilies(ds.data) : {}).map(([f, n]) => <span key={f} className="chip">{f} <b>{n}</b></span>)}</div>
+          </div>
+          <div className="tile lilac">
+            <div className="tile-head"><h2>Live demo</h2><Link className="more-link" to="/demo">Open</Link></div>
+            <p style={{ marginBottom: 18 }}>Pick a random slice of recorded traffic, let five models judge every computer, then reveal who was really infected.</p>
+          </div>
+        </div>
+        <div className="bento b2" style={{ marginTop: 16 }}>
+          <div className="tile blush">
+            <div className="tile-head"><h3>The honest comparison</h3><Link className="more-link" to="/results">Details</Link></div>
+            {rf && tgn && <p>A Random Forest on our hand-built behaviour features caught <b>{rf.tp}/{rf.pos}</b> with <b>{rf.fp}/{rf.neg}</b> false alarms — on this small dataset it is as strong as the graph model ({tgn.tp}/{tgn.pos}, {tgn.fp}/{tgn.neg}). What the graph model adds: it learns behaviour straight from the connection stream, and its memory powers the investigation timeline.</p>}
+          </div>
+          <div className="tile sage">
+            <div className="tile-head"><h3>What it can’t claim</h3><Link className="more-link" to="/method">Method</Link></div>
+            <p>CTU-13 is from 2011 and one network. Labels mark botnet traffic, not confirmed command-and-control sessions. “Onset” is the first labelled malicious connection, not the moment of infection. Only 35 infected computers exist, so every rate has wide error bars.</p>
+          </div>
         </div>
       </section>
 
-      {/* ---------- 4. findings */}
-      <section className="chapter">
-        <div className="chapter-head"><span className="eyebrow">4 · What we found</span>
-          <SplitHeading as="h2" scroll>Tested on malware families it had never seen.</SplitHeading>
-          <Reveal><p>For each family we trained the model <b>without</b> it, then asked it to find that family’s infected computers. This is the honest test: a real network meets new malware.</p></Reveal></div>
-        {tgn ? <Reveal stagger={0.12}>
-          <div className="finding"><div className="big-num">{tgn.tp}/{tgn.pos}</div>
-            <div><h3>infected computers caught</h3><p>across {tgn.folds.length} unseen malware families.</p>
-              <div className="family-strip">{tgn.folds.map(([f, v]) => <span key={f} className="fam" style={{ borderColor: frac(v.detected)[0] === frac(v.detected)[1] ? '#A3DFCB' : '#FFCDB0' }}>{f} <b>{v.detected}</b></span>)}</div></div></div>
-          <div className="finding"><div className="big-num">{tgn.fp}/{tgn.neg}</div>
-            <div><h3>normal computers wrongly flagged</h3><p>False alarms are what make analysts ignore a tool, so the red threshold is set strictly using separate validation recordings.</p></div></div>
-          <div className="finding"><div className="big-num">{mins(tgn.delay)}</div>
-            <div><h3>typical time to the red alert</h3><p>Median across families, measured from the bot’s first labelled malicious connection.</p></div></div>
-          {rf && <div className="honest"><b>Honest comparison.</b> A Random Forest using the same hand-made behaviour features caught {rf.tp}/{rf.pos} with {rf.fp}/{rf.neg} false alarms — a very strong baseline on this dataset.
-            The graph model is competitive, learns behaviour directly from who-talks-to-whom over time, and drives the investigation timeline. <Link to="/results">Full comparison →</Link></div>}
-        </Reveal> : <div className="empty">Results not available yet.</div>}
+      <section className="sec">
+        <div className="tile white split">
+          <div><h2>Every alert comes with its story.</h2>
+            <p>An alert on its own is not enough for an analyst. C2-TRACE looks back through the stored scores and connections to estimate when the behaviour started, which destinations it kept returning to, and which other computers talked to the same places.</p>
+            <Link className="btn primary" to="/explore">Investigate a computer <ArrowRight size={16} /></Link></div>
+          {story.data && <div className="preview">
+            {[[story.data.onset, 'First labelled malicious connection', 'tag outline'], [story.data.first_malicious, 'TGN score crosses the red line', 'tag malicious'],
+              [story.data.bot.to_c2[1], `Check-in with ${story.data.bot.c2}`, 'tag accent'], [story.data.bot.to_c2[2], `Check-in with ${story.data.bot.c2}`, 'tag accent'], [story.data.bot.to_c2[3], 'Same destination again · interval ' + dur(story.data.bot.median_interval_s), 'tag accent']]
+              .map(([t, l, c], i) => <div className="prow" key={i}><span className="mono">+{clock(t as number)}</span><span style={{ flex: 3 }}>{l as string}</span><span className={c as string}>{i === 1 ? 'alert' : i === 0 ? 'onset' : 'contact'}</span></div>)}
+            <p className="small muted" style={{ margin: '8px 4px 0' }}>Timeline of {story.data.bot.id}, from the figure above.</p>
+          </div>}
+        </div>
       </section>
 
-      <section className="cta-band">
-        <Reveal><h2>See it catch a bot, live.</h2>
-          <p className="muted" style={{ fontSize: 17, marginBottom: 26 }}>Pick a recorded case, let the models judge it, then reveal the answer.</p>
-          <Link className="btn primary" style={{ padding: '14px 30px', fontSize: 16 }} to="/demo">Open the live demo <ArrowRight size={16} /></Link></Reveal>
-        <p className="small muted" style={{ marginTop: 60 }}>Data: CTU-13 (García et al., Stratosphere Lab, CTU Prague), CC BY. Computers are shown as anonymous ids like S11-h001025.</p>
-      </section>
+      <footer className="foot"><span>C2-TRACE · behaviour-based detection of malware command-and-control traffic</span><span>Data: CTU-13, Stratosphere Lab, CTU Prague (CC BY). Computers shown as anonymous ids.</span></footer>
     </div>
   )
 }
 
-/* Illustrations for the four steps (schematic, not data). */
-function HowVisual({ step }: { step: number }) {
-  const nodes = [[110, 120], [240, 80], [360, 150], [180, 230], [300, 280], [430, 250], [90, 330], [400, 360], [250, 380]]
-  const links = [[0, 1], [1, 2], [0, 3], [3, 4], [4, 5], [2, 5], [3, 6], [5, 7], [4, 8], [8, 7], [1, 3]]
-  const bot = 4
-  const rows = ['10:02:11  h0412 → h0091  tcp  1.2 kB', '10:02:13  h0412 → h7781  udp    86 B', '10:02:14  h0033 → h0091  tcp  9.8 kB', '10:02:19  h0412 → h7781  udp    86 B', '10:02:24  h0412 → h7781  udp    86 B', '10:02:29  h0412 → h7781  udp    86 B']
-  const on = (i: number) => ({ opacity: step === i ? 1 : 0, transition: 'opacity .6s' })
+function groupFamilies(ds: any): Record<string, number> {
+  const out: Record<string, number> = {}
+  for (const s of Object.values<any>(ds.profile.scenarios ?? {})) { const f = s.family ?? '?'; out[f] = (out[f] ?? 0) + 1 }
+  return out
+}
+
+/* The hero figure: one real bot vs one normal workstation over the same hour, with the stored TGN scores. */
+function RhythmFigure({ d }: { d: any }) {
+  const box = useRef<HTMLDivElement>(null)
+  const clip = useRef<SVGRectElement>(null)
+  const [w, setW] = useState(900)
+  const [run, setRun] = useState(0)
+  useEffect(() => {
+    const ro = new ResizeObserver(([e]) => setW(Math.max(260, Math.floor(e.contentRect.width))))
+    if (box.current) ro.observe(box.current)
+    return () => ro.disconnect()
+  }, [])
+  const narrow = w < 560
+  const L = narrow ? 4 : 150, R = narrow ? 4 : 12, W = w - L - R, T = d.window_s
+  const x = (t: number) => L + (t / T) * W
+  const rows = [{ y: narrow ? 40 : 34, label: 'Bot → its controller', short: 'to controller' }, { y: narrow ? 96 : 84, label: 'Everything else the bot sent', short: 'bot, all' }, { y: narrow ? 152 : 134, label: 'A normal workstation', short: 'normal' }]
+  const sTop = narrow ? 200 : 190, sH = 170, lo = -22, hi = 12
+  const sy = (z: number) => sTop + (1 - (Math.max(lo, Math.min(hi, z)) - lo) / (hi - lo)) * sH
+  const line = (pts: any[]) => pts.map((p, i) => `${i ? 'L' : 'M'}${x(p.t).toFixed(1)} ${sy(p.logit).toFixed(1)}`).join(' ')
+  const H = sTop + sH + 34
+  const ticks = (arr: number[], y: number, color: string, op: number) => arr.map((t, i) => <line key={i} x1={x(t)} x2={x(t)} y1={y - 13} y2={y + 13} stroke={color} strokeOpacity={op} strokeWidth={1} />)
+  const normMax = Math.max(...d.normal.scores.map((s: any) => s.logit))
+  useEffect(() => {   // replay: a playhead sweeps the hour and uncovers the traffic (GSAP)
+    const el = clip.current
+    if (!el) return
+    if (reducedMotion()) { el.setAttribute('width', '100%'); return }
+    const o = { p: 0 }
+    const tw = gsap.to(o, { p: 100, duration: 5.5, ease: 'none', onUpdate: () => el.setAttribute('width', `${o.p}%`) })
+    return () => { tw.kill(); el.setAttribute('width', '100%') }
+  }, [run])
   return (
-    <svg viewBox="0 0 520 450" role="img" aria-label="Illustration of the current step">
-      <defs><linearGradient id="gsky" x1="0" x2="1"><stop offset="0" stopColor="#7DB4EE" /><stop offset=".5" stopColor="#A99BF0" /><stop offset="1" stopColor="#F4A9C4" /></linearGradient></defs>
-      {/* step 1: records */}
-      <g style={on(0)}>{rows.map((r, i) => <g key={i}><rect x={40} y={60 + i * 56} width={440} height={42} rx={12} fill={i % 2 ? '#F2F7FE' : '#fff'} stroke="#DCE5F2" />
-        <text x={58} y={86 + i * 56} fontFamily="IBM Plex Mono" fontSize={14} fill={r.includes('h0412') ? '#3A78C9' : '#5B6B86'}>{r}</text></g>)}</g>
-      {/* step 2 + 3: graph */}
-      <g style={{ opacity: step === 1 || step === 2 ? 1 : 0, transition: 'opacity .6s' }}>
-        {links.map(([a, b], i) => <line key={i} x1={nodes[a][0]} y1={nodes[a][1]} x2={nodes[b][0]} y2={nodes[b][1]} stroke="#CAD8EC" strokeWidth={2}>
-          <animate attributeName="stroke" values="#CAD8EC;#7DB4EE;#CAD8EC" dur={`${2 + (i % 4) * 0.7}s`} repeatCount="indefinite" /></line>)}
-        {nodes.map(([x, y], i) => <g key={i}><circle cx={x} cy={y} r={i === bot ? 20 : 14} fill={i === bot ? 'url(#gsky)' : '#fff'} stroke={i === bot ? 'none' : '#9CAECB'} strokeWidth={2} />
-          {step === 2 && <g><rect x={x - 22} y={y + (i === bot ? 26 : 20)} width={44} height={7} rx={3.5} fill="#EDF3FB" />
-            <rect x={x - 22} y={y + (i === bot ? 26 : 20)} height={7} rx={3.5} fill={i === bot ? '#DB5A79' : '#7DB4EE'} width={10}>
-              <animate attributeName="width" values={i === bot ? '8;44;30;44' : '6;18;10;14'} dur={`${2.4 + i * 0.2}s`} repeatCount="indefinite" /></rect></g>}</g>)}
-        {step === 2 && <text x={260} y={430} textAnchor="middle" fontSize={14} fill="#5B6B86">each bar = a computer’s memory, updated on every conversation</text>}
-      </g>
-      {/* step 4: score */}
-      <g style={on(3)}>
-        <rect x={50} y={70} width={430} height={80} fill="#FDE7EE" /><rect x={50} y={150} width={430} height={60} fill="#FFF1DF" />
-        <text x={470} y={92} textAnchor="end" fontSize={13} fill="#DB5A79" fontWeight={700}>Malicious</text>
-        <text x={470} y={172} textAnchor="end" fontSize={13} fill="#D98B2B" fontWeight={700}>Suspicious</text>
-        <text x={470} y={300} textAnchor="end" fontSize={13} fill="#5B6B86" fontWeight={700}>Legitimate</text>
-        <path d="M50 330 L110 320 L160 325 L210 300 L250 240 L290 190 L330 120 L380 100 L430 95 L480 90" fill="none" stroke="url(#gsky)" strokeWidth={4} strokeLinecap="round" strokeDasharray="700" strokeDashoffset={step === 3 ? 0 : 700} style={{ transition: 'stroke-dashoffset 1.6s ease' }} />
-        <circle cx={330} cy={120} r={9} fill="#DB5A79" opacity={step === 3 ? 1 : 0} style={{ transition: 'opacity .4s 1.1s' }} />
-        <text x={330} y={395} textAnchor="middle" fontSize={14} fill="#1B2A44" fontWeight={600}>alert → trace back what happened before it</text>
-      </g>
-    </svg>
+    <Reveal className="figure">
+      <div className="fig-top">
+        <h2>A real bot checking in with its controller every {dur(d.bot.median_interval_s)}.</h2>
+        <div className="fig-controls"><button className="btn" onClick={() => setRun(r => r + 1)}><RotateCcw size={15} /> Replay the hour</button></div>
+      </div>
+      <div className="fig-card" ref={box}>
+        <svg className="rhythm" width={w} height={H} viewBox={`0 0 ${w} ${H}`} role="img" aria-label={`One hour of traffic of ${d.bot.id} and a normal workstation, with model scores`}>
+          <defs><clipPath id="sweep"><rect ref={clip} x={0} y={0} width="100%" height={H} /></clipPath></defs>
+          {rows.map(r => <g key={r.y}><line x1={L} x2={w - R} y1={r.y} y2={r.y} stroke="#EEE9E0" /><text className="lab" x={narrow ? L : 0} y={narrow ? r.y - 18 : r.y + 5}>{r.label}</text></g>)}
+          <rect x={L} y={sTop} width={W} height={sy(d.thresholds.upper) - sTop} fill="#F6DDD7" />
+          <rect x={L} y={sy(d.thresholds.upper)} width={W} height={sy(d.thresholds.lower) - sy(d.thresholds.upper)} fill="#F7EAD2" />
+          {narrow && <text className="lab" x={L} y={sTop - 10}>Model’s threat score (red = malicious)</text>}
+          {L > 20 && <><text className="lab" x={0} y={sTop + 16}>Model’s threat score</text>
+            <text x={0} y={sTop + 34}>red = malicious</text><text x={0} y={sTop + 52}>amber = suspicious</text></>}
+          <g clipPath="url(#sweep)">
+            {ticks(d.bot.all, rows[1].y, '#2F6FB3', 0.18)}
+            {ticks(d.normal.all, rows[2].y, '#26211C', 0.2)}
+            {d.bot.to_c2.map((t: number, i: number) => <circle key={i} cx={x(t)} cy={rows[0].y} r={7} fill="#D94F3D" />)}
+            <path d={line(d.normal.scores)} fill="none" stroke="#26211C" strokeWidth={2} />
+            <path d={line(d.bot.scores)} fill="none" stroke="#D94F3D" strokeWidth={2.5} />
+            {d.first_malicious != null && <g><circle cx={x(d.first_malicious)} cy={sy(d.bot.scores.find((s: any) => s.t === d.first_malicious)?.logit ?? d.thresholds.upper)} r={6} fill="#fff" stroke="#D94F3D" strokeWidth={2.5} /></g>}
+          </g>
+          <line x1={x(d.onset)} x2={x(d.onset)} y1={14} y2={sTop + sH} stroke="#26211C" strokeDasharray="3 4" strokeWidth={1} />
+          <text x={x(d.onset) + 6} y={sTop + sH - 8} style={{ fill: '#26211C', fontSize: 12.5 }}>infection visible ({clock(d.onset)})</text>
+          {(narrow ? [0, 20, 40, 60] : [0, 10, 20, 30, 40, 50, 60]).map(m => <text key={m} x={x(m * 60)} y={H - 6} textAnchor={m === 0 ? 'start' : m === 60 ? 'end' : 'middle'}>{m} min</text>)}
+          <text x={w - R} y={sy(d.bot.scores[Math.floor(d.bot.scores.length / 2)].logit) - 10} textAnchor="end" style={{ fill: '#D94F3D', fontWeight: 600 }}>bot</text>
+          <text x={w - R} y={sy(normMax) - 10} textAnchor="end" style={{ fill: '#26211C', fontWeight: 600 }}>normal workstation</text>
+        </svg>
+      </div>
+      <div className="fig-notes">
+        <div><b>{d.first_malicious != null ? dur(d.first_malicious - d.onset) : '—'}</b>from the bot’s first malicious connection to the red alert.</div>
+        <div><b>{d.bot.to_c2.length} check-ins</b>to the same server in the hour, spaced {dur(d.bot.median_interval_s)} apart (variation {Math.round(d.bot.interval_cv * 100)}%).</div>
+        <div><b>{fmtN(d.normal.all.length)} vs {fmtN(d.bot.all.length)}</b>connections by the normal computer and the bot — volume alone doesn’t decide; the pattern does.</div>
+      </div>
+      <p className="fig-foot">Recording {d.scenario}, computers {d.bot.id} (infected) and {d.normal.id} (normal), scores from the held-out TGN. This is the most regular bot in the dataset, picked by a fixed rule (lowest variation in check-in timing among detected bots) — typical cases are on the Results page.</p>
+    </Reveal>
   )
 }

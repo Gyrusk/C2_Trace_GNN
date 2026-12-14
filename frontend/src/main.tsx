@@ -1,4 +1,4 @@
-import '@fontsource-variable/plus-jakarta-sans'
+import '@fontsource-variable/hanken-grotesk'
 import '@fontsource/ibm-plex-mono/400.css'
 import '@fontsource/ibm-plex-mono/600.css'
 import './styles/app.css'

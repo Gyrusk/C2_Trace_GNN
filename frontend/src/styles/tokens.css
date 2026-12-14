@@ -1,45 +1,45 @@
-/* C2-TRACE design tokens (v2, pastel/airy) — loaded last so they win. See DESIGN.md. Previous palette: archive/dashboard-v1. */
+/* C2-TRACE design tokens (v3). Calm editorial UI: warm paper ground, ink type, flat pastel panels, white chips.
+   Previous looks: archive/dashboard-v1 (v1), git tag dashboard-v2-pastel (v2). */
 :root {
-  --background: #F5F8FD;
+  --background: #F4F3EE;   /* warm paper */
   --surface: #FFFFFF;
-  --surface-muted: #EDF3FB;
+  --surface-muted: #ECEAE3;
   --glass: rgba(255, 255, 255, 0.72);
-  --text: #1B2A44;
-  --text-secondary: #5B6B86;
-  --border: #DCE5F2;
+  --text: #26211C;         /* ink */
+  --text-secondary: #6E675F;
+  --border: #E3E0D7;
 
-  /* baby blue family: --accent is the readable shade, --sky the soft fill */
-  --accent: #3A78C9;
-  --accent-muted: #E3EEFC;
-  --sky: #A9CDF2;
-  --lavender: #BCAEF3;
-  --mint: #A3DFCB;
-  --peach: #FFCDB0;
-  --blush: #F7C6D6;
+  /* flat pastel panels; baby blue leads */
+  --p-blue: #DCE7F3;
+  --p-cream: #F1EBDB;
+  --p-lilac: #E4E2EA;
+  --p-blush: #F1E3DC;
+  --p-sage: #E2E7E1;
 
-  --warning: #D98B2B;
-  --warning-muted: #FFF1DF;
+  --accent: #2F6FB3;       /* readable baby-blue ink for links, the proposed model, focus */
+  --accent-muted: #DCE7F3;
+  --sky: #9CC3EC;
 
-  --danger: #DB5A79;
-  --danger-muted: #FDE7EE;
+  --warning: #C9821E;
+  --warning-muted: #F7EAD2;
+  --danger: #D94F3D;       /* the bot */
+  --danger-muted: #F6DDD7;
 
-  --normal: #9CAECB;
-  --graph-edge: #CAD8EC;
+  --normal: #A79F94;
+  --graph-edge: #D5D0C5;
 
-  --baseline-1: #9B8CE6;   /* snapshot GraphSAGE + LSTM: lavender */
-  --baseline-2: #6FC7AC;   /* static GraphSAGE: mint */
-  --baseline-3: #C3CEDF;   /* non-temporal MLP: grey-blue */
-  --baseline-rf: #F2A97C;  /* random forest: peach */
+  --baseline-1: #9C93C9;   /* snapshot GraphSAGE + LSTM */
+  --baseline-2: #8DB5A0;   /* static GraphSAGE */
+  --baseline-3: #C9C2B6;   /* flow MLP */
+  --baseline-rf: #D7A878;  /* random forest */
 
-  --font-sans: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-sans: 'Hanken Grotesk Variable', 'Hanken Grotesk', Arial, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
-  --radius: 16px;
-  --radius-sm: 10px;
-  --gutter: 28px;
-  --nav-h: 72px;
-  --shadow-soft: 0 10px 40px -12px rgba(58, 120, 201, 0.25);
-  --shadow-float: 0 18px 50px -20px rgba(27, 42, 68, 0.30);
-  --grad-sky: linear-gradient(120deg, #7DB4EE 0%, #A99BF0 50%, #F4A9C4 100%);
+  --radius: 24px;
+  --radius-sm: 16px;
+  --gutter: 24px;
+  --nav-h: 64px;
+  --shadow-float: 0 20px 50px -24px rgba(38, 33, 28, 0.35);
 }
