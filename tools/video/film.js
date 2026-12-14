@@ -17,6 +17,8 @@
   const rnow = window.__realNow || Date.now;
   const setTimeoutReal = (fn, ms) => { const end = rnow() + ms; const spin = () => (rnow() >= end ? fn() : window.setTimeout(spin, 10)); spin(); };
   const wait = (ms) => new Promise((r) => setTimeoutReal(r, ms));
+  const MINW = 720;
+  let FRAC = 0;   // fractional scroll remainder, applied in the crop
   const BLUE = "#2F6FB3", RED = "#D94F3D", INK = "#26211C", PAPER = "#F4F3EE";
 
   // ------------------------------------------------------------------ overlay
@@ -110,22 +112,32 @@
   const FULL = { x: 0, y: 0, w: VW };
   const SHOTS = [[0, FULL, 0, 0]];   // [t, rect | () => rect, blend seconds, slow zoom per second]
   let shotIdx = -1, from = FULL, to = FULL, cam = FULL;
-  const fit = (r, margin = 1.12) => { const w = clamp(Math.max(r.w * margin, r.h * margin * VW / VH), 640, VW); return { x: r.x + r.w / 2 - w / 2, y: r.y + r.h / 2 - (w * VH / VW) / 2, w }; };
+  const fit = (r, margin = 1.12) => { const w = clamp(Math.max(r.w * margin, r.h * margin * VW / VH), MINW, VW); return { x: r.x + r.w / 2 - w / 2, y: r.y + r.h / 2 - (w * VH / VW) / 2, w }; };
+  const clampRect = (r) => { const w = clamp(r.w, MINW, VW); return { x: clamp(r.x, 0, VW - w), y: clamp(r.y, 0, VH - w * VH / VW), w }; };
   function camera(t) {
     let i = 0;
     for (let k = 0; k < SHOTS.length; k++) if (SHOTS[k][0] <= t) i = k;
     if (i !== shotIdx) { shotIdx = i; from = { ...cam }; const s = SHOTS[i][1]; to = typeof s === "function" ? s() : s; if (!SHOTS[i][2]) from = { ...to }; }
     const [t0, , dur, drift] = SHOTS[i];
     const k = dur ? smooth((t - t0) / dur) : 1;
-    let w = Math.exp(Math.log(from.w) + (Math.log(to.w) - Math.log(from.w)) * k);
-    const fh = from.w * VH / VW, th = to.w * VH / VW;
-    const cx = lerp(from.x + from.w / 2, to.x + to.w / 2, k), cy = lerp(from.y + fh / 2, to.y + th / 2, k);
-    w = clamp(w / (1 + (drift || 0) * Math.max(0, t - t0 - (dur || 0))), 600, VW);
-    const x = clamp(cx - w / 2, 0, VW - w), y = clamp(cy - (w * VH / VW) / 2, 0, VH - w * VH / VW);
+    // zoom about the fixed point (the spot that sits at the same place in both framings), so edges that
+    // both framings share stay put and a push-in never swings sideways; pure pans fall back to a lerp
+    const fa = clampRect(from), fb = clampRect(to);
+    let w = Math.exp(Math.log(fa.w) + (Math.log(fb.w) - Math.log(fa.w)) * k);
+    let x, y;
+    if (Math.abs(fa.w - fb.w) > 0.5) {
+      const u = (fb.x - fa.x) / (fa.w - fb.w), v = (fb.y - fa.y) / ((fa.w - fb.w) * VH / VW);
+      x = fa.x + u * fa.w - u * w; y = fa.y + v * fa.w * VH / VW - v * w * VH / VW;
+    } else { x = lerp(fa.x, fb.x, k); y = lerp(fa.y, fb.y, k); }
+    // slow drift: zoom in gently about the frame centre
+    const d = 1 + (drift || 0) * Math.max(0, t - t0 - (dur || 0));
+    if (d > 1) { const cx = x + w / 2, cy = y + w * VH / VW / 2; w = Math.max(MINW, w / d); x = cx - w / 2; y = cy - w * VH / VW / 2; }
+    x = clamp(x, 0, VW - w); y = clamp(y, 0, VH - w * VH / VW);
     cam = { x, y, w };
-    fx.style.transform = `translate(${x}px, ${y}px) scale(${w / VW})`;
+    fx.style.transform = `translate(${x}px, ${y + FRAC}px) scale(${w / VW})`;
   }
-  window.__camRect = () => ({ x: cam.x + scrollX, y: cam.y + scrollY, w: cam.w });
+  // viewport coordinates of the crop, sub-pixel exact; the post pass (render.py) crops and resamples
+  window.__camRect = () => ({ x: cam.x, y: cam.y + FRAC, w: cam.w });
   const shot = (t, r, dur = 1.2, drift = 0) => SHOTS.push([t, r, dur, drift]);
 
   // ------------------------------------------------------------------ scrolling (through Lenis)
@@ -136,10 +148,13 @@
     for (let k = 0; k < SCROLLS.length; k++) if (SCROLLS[k][0] <= t) i = k;
     if (i < 0) return;
     const [t0, y, dur] = SCROLLS[i];
-    if (i !== scrollIdx) { scrollIdx = i; window.__lenis?.resize?.(); scrollFrom = scrollY; scrollTo = clamp(typeof y === "function" ? y() : y, 0, document.documentElement.scrollHeight - VH); }
-    const Y = Math.round(lerp(scrollFrom, scrollTo, dur ? smooth((t - t0) / dur) : 1));
-    if (window.__lenis) window.__lenis.scrollTo(Y, { immediate: true, force: true });
-    if (Math.abs(scrollY - Y) > 1) window.scrollTo(0, Y);
+    if (i !== scrollIdx) { scrollIdx = i; scrollFrom = scrollY; scrollTo = clamp(typeof y === "function" ? y() : y, 0, document.documentElement.scrollHeight - VH); }
+    const Yf = lerp(scrollFrom, scrollTo, dur ? smooth((t - t0) / dur) : 1);
+    const Y = Math.floor(Yf);
+    // Lenis is switched off for the recording (see __prepare): the director owns the scroll position outright,
+    // whole pixels on the page, the fractional remainder in the crop, so every frame moves by exactly the curve
+    window.scrollTo({ top: Y, behavior: "instant" });
+    FRAC = Yf - Y;
   }
   const scroll = (t, y, dur = 1.0) => SCROLLS.push([t, y, dur]);
 
@@ -226,7 +241,7 @@
   const at = (t, fn) => ACTIONS.push([t, fn]);
   const click = (t, el) => { CLICKS.push(t); at(t + 0.06, async () => { const e = typeof el === "function" ? el() : el; if (e) e.click(); else console.warn("click target missing at", t); }); };
   const replay = () => { const g = window.__gsap; if (!g) return; g.globalTimeline.getChildren(true, true, false).forEach((tw) => { const st = tw.scrollTrigger; if (st && st.vars && st.vars.scrub) return; if (tw.progress() > 0) tw.restart(true); }); };
-  const cut = (t, fn) => { CUTS.push([t, fn]); SCROLLS.push([t, 0, 0]); at(t, async () => { scrollIdx = -1; if (window.__lenis) window.__lenis.scrollTo(0, { immediate: true, force: true }); window.scrollTo(0, 0); await fn(); }); };
+  const cut = (t, fn) => { CUTS.push([t, fn]); SCROLLS.push([t, 0, 0]); at(t, async () => { scrollIdx = -1; FRAC = 0; window.scrollTo({ top: 0, behavior: "instant" }); await fn(); }); };
 
   // ------------------------------------------------------------------ data (all from the live API)
   const D = {};
@@ -302,8 +317,10 @@
   move(45.2, () => centerOf(btn("Open investigation"))); click(45.3, () => btn("Open investigation"));
   move(45.9, () => centerOf(btn("Open investigation")));
   at(45.5, () => until(() => !!byText(".drawer h3", "Incident timeline"), 15000));
-  shot(46.0, () => { const r = rect($(".drawer")); const w = Math.min(VW, r.w * 1.35); return { x: r.x + r.w - w + 10, y: 0, w }; }, 1.2, 0.004);
-  cue(46.4, 49.75, ["Every alert comes with *its story", "~when it started · where it kept going back · who else it touched"], { pos: "bl", size: 44 });
+  // frame the drawer's final (settled) position flush right, from its own width, not a mid-slide rect
+  // gentle push anchored to the right edge: the whole drawer stays in frame, the caption sits on the dimmed page
+  shot(45.9, { x: VW - 1380, y: 0, w: 1380 }, 1.4, 0.004);
+  cue(46.4, 49.75, ["Every alert comes with *its story", "~when it started · where it kept going back · who else it touched"], { pos: "bl", size: 46 });
 
   // 50–60 results
   cut(50, async () => { nav("/results"); await settle(50, () => !!$(".headline") && $$(".bar-row").length >= 20, 900); replay(); });
@@ -325,6 +342,9 @@
   let next = 0;
 
   window.__prepare = async () => {
+    // no smooth-scroll library while recording: its own loop fights the scripted scroll by a pixel now and then
+    if (window.__lenis) { window.__lenis.destroy(); window.__lenis = null; }
+    document.documentElement.style.scrollBehavior = "auto";
     const j = (p, b) => fetch("/api" + p, b ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) } : undefined).then((r) => r.json());
     const [story, ds, res, lofo, cases] = await Promise.all([j("/story"), j("/dataset/summary"), j("/results"), j("/results/lofo"), j("/demo/cases")]);
     D.story = story;

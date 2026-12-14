@@ -105,3 +105,9 @@ None. Known weakness: small host counts → wide confidence intervals.
 - README rewritten (TerrainMatch style): rhythm/demo/investigate/method/results GIFs in `docs/media/`, results table, "For the technically curious" dropdown.
 - `frontend/src/fx/motion.tsx` exposes `window.__gsap` / `window.__lenis` for the recorder.
 - Still not pushed to GitHub.
+
+## 2026-12-14 — Video smoothness fix + investigation clutter
+- Judder fixed. Chrome's screenshot clip snapped the camera crop to whole pixels. Now Chrome saves full 2x frames plus a camera log (`frames/cams.json`), and `tools/video/render.py` crops each frame sub-pixel and pipes it to ffmpeg. Lenis is switched off while recording, and scrolls carry their fractional remainder in the crop. Full-frame shots pad the edge so that remainder isn't clamped away.
+- Verified on the decoded MP4: 3960 frames at 60 fps, 0 stalls. The remaining frame-to-frame jumps are intended (clicks, cuts, reveal, outro).
+- App: the investigation drawer now dims the page behind it (`.drawer-scrim`, click to close). The video frames the drawer flush right. Playwright 32/32.
+- GIFs re-cut from the new MP4 (1.5–4 MB each).

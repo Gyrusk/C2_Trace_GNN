@@ -21,9 +21,11 @@ The scripts live in `tools/video/` (the plan is `tools/video/PLAN.md`). With the
 
 ```powershell
 cd tools\video
-node capture.mjs frames                       # ~4k JPEG frames
+node capture.mjs frames                       # 3960 full-viewport 2x JPEGs + frames/cams.json
 ..\..\.venv\Scripts\python.exe -X utf8 music.py
-ffmpeg -framerate 60 -i frames/f_%05d.jpg -i music.wav -c:v libx264 -preset slow -crf 16 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest ..\..\brag-output\brag.mp4
+$env:POSTER = 744; ..\..\.venv\Scripts\python.exe -X utf8 render.py video   # crop + encode -> brag-output/brag.mp4
 ```
+
+Why two passes: Chrome's screenshot clip snaps the camera crop to whole pixels. On a slow push-in that shows up as a 1 px stair-step judder. So Chrome saves the whole viewport, and `render.py` crops every frame at sub-pixel precision (Lanczos with a fractional box). Scrolls work the same way: the page scrolls by whole pixels and the fractional remainder is carried into the crop. `POSTER` picks the frame that becomes frame 0 (the thumbnail).
 
 The GIFs in `docs/media/` are cut from the same frames with an ffmpeg palette pass (`palettegen`/`paletteuse`).

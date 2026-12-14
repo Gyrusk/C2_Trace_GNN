@@ -212,3 +212,8 @@ table.fam-table td { vertical-align: middle; }
 .arch-box.white, .arch-box.cream, .arch-box.lilac, .arch-box.blush, .arch-box.sage { background: var(--surface); }
 .tile.cream .bar-row .track { background: var(--surface-muted); }
 .pipe-i { background: var(--p-blue); }
+
+/* investigation: dim the page behind the drawer so the two never compete */
+.drawer-scrim { position: fixed; inset: 0; z-index: 55; background: rgba(38, 33, 28, 0.28); animation: scrim-in .25s ease-out; }
+@keyframes scrim-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .drawer-scrim { animation: none; } }

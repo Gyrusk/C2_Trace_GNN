@@ -1,8 +1,9 @@
 // Records the live C2-TRACE app (127.0.0.1:8765) with headless Chrome over the DevTools protocol.
-//   node capture.mjs frames               -> every frame into frames/f_00000.jpg ...
-//   node capture.mjs stills 3 12.5 ...    -> PNG stills at those times into stills/
+//   node capture.mjs frames               -> every frame, full viewport at 2x, into frames/f_00000.jpg ... + frames/cams.json
+//   node capture.mjs stills 3 12.5 ...    -> full-viewport PNGs at those times into stills/ + stills/cams.json
 // The page clock is virtual (clock.js), so the timeline is stepped frame by frame, in order.
-// Adapted from the TerrainMatch rig.
+// The camera crop is NOT done by Chrome (its screenshot clip snaps to whole pixels, which judders on slow
+// zooms); render.py crops each frame with sub-pixel accuracy from the logged camera rectangle.
 import { spawn } from "node:child_process";
 import { writeFileSync, mkdirSync, rmSync, readFileSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -53,24 +54,25 @@ await evaluate("__prepare().then(() => true)");
 const DURATION = await evaluate("__DURATION");
 const last = mode === "stills" ? Math.max(...stills) : DURATION;
 
-async function shot(file, fmt) {
-  const c = await evaluate("__camRect()");
-  const clip = { x: c.x, y: c.y, width: c.w, height: c.w * VH / VW, scale: (1920 / 2) / c.w };
-  const { data } = await send("Page.captureScreenshot", fmt === "jpeg" ? { format: "jpeg", quality: 94, clip } : { format: "png", clip });
-  writeFileSync(file, Buffer.from(data, "base64"));
-}
 const dir = join(here, mode === "frames" ? "frames" : "stills");
 if (mode === "frames") rmSync(dir, { recursive: true, force: true });
 mkdirSync(dir, { recursive: true });
+const cams = {};
+async function shot(file, f, fmt) {
+  cams[f] = await evaluate("({ ...__camRect(), sy: scrollY })");
+  const { data } = await send("Page.captureScreenshot", fmt === "jpeg" ? { format: "jpeg", quality: 95 } : { format: "png" });
+  writeFileSync(file, Buffer.from(data, "base64"));
+}
 const want = new Set(stills.map((s) => Math.round(s * FPS)));
 const total = Math.round(last * FPS) + (mode === "stills" ? 1 : 0);
 const t0 = Date.now();
 for (let f = 0; f < total; f++) {
   await evaluate(`__frame(${f / FPS}).then(() => true)`);
-  if (mode === "frames") await shot(join(dir, `f_${String(f).padStart(5, "0")}.jpg`), "jpeg");
-  else if (want.has(f)) await shot(join(dir, `s_${(f / FPS).toFixed(2)}.png`), "png");
+  if (mode === "frames") await shot(join(dir, `f_${String(f).padStart(5, "0")}.jpg`), f, "jpeg");
+  else if (want.has(f)) await shot(join(dir, `s_${String(f).padStart(5, "0")}.png`), f, "png");
   if (f % 300 === 0) console.log("frame", f, `${((Date.now() - t0) / 1000).toFixed(0)}s`);
 }
+writeFileSync(join(dir, "cams.json"), JSON.stringify({ fps: FPS, vw: VW, vh: VH, dpr: 2, cams }));
 console.log("done", total, "frames");
 ws.close(); chrome.kill(); await sleep(500);
 try { rmSync(profile, { recursive: true, force: true }); } catch {}
