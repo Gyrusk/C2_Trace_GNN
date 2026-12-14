@@ -111,3 +111,8 @@ None. Known weakness: small host counts → wide confidence intervals.
 - Verified on the decoded MP4: 3960 frames at 60 fps, 0 stalls. The remaining frame-to-frame jumps are intended (clicks, cuts, reveal, outro).
 - App: the investigation drawer now dims the page behind it (`.drawer-scrim`, click to close). The video frames the drawer flush right. Playwright 32/32.
 - GIFs re-cut from the new MP4 (1.5–4 MB each).
+
+## 2026-12-14 — First push to GitHub
+- History was rewritten before the push, so no commit contains model binaries (`artifacts/**/*.pt|pkl`), `data/manifests/hosts_labelled.json` (raw CTU IPs) or old GIF versions. Repo pack is about 1.2 MB plus the 5 current GIFs. Those files stay on disk and are gitignored.
+- Backup of the pre-rewrite history: `W:\MinorProject\c2-trace-pre-trim.bundle` (local only; contains the raw-IP manifest, so don't share it).
+- Pushed `master` and all 11 milestone tags to github.com/Gyrusk/C2_Trace_GNN.
