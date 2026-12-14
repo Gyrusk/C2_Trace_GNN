@@ -57,6 +57,8 @@ On Windows:
 
 Linux/macOS: run `./setup.sh --data --train`, then `./run.sh`. Add `-Cpu` / `--cpu` for CPU-only PyTorch. `run` never downloads or trains anything.
 
+Model checkpoints, predictions, the demo cache and the raw-IP host manifest are generated, not stored in the repo. `-Data` downloads the flows and rebuilds the manifest. `-Train` trains the models and writes everything the app reads.
+
 > Research prototype. It runs locally and replays **recorded** traffic only. It cannot operate malware, contact captured destinations, generate traffic or act on a live network.
 
 ## Inside the app
