@@ -32,3 +32,10 @@ tools/video/frames/
 tools/video/stills/
 tools/video/chrome-profile/
 tools/video/music.wav
+
+# model binaries (regenerate with scripts/train_*.py) and the raw-IP host manifest (scripts/inspect_dataset.py)
+artifacts/**/*.pt
+artifacts/**/*.pkl
+artifacts/**/*.joblib
+artifacts/**/*.pth
+data/manifests/hosts_labelled.json
