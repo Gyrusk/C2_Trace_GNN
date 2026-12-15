@@ -173,3 +173,9 @@ None. Known weakness: small host counts → wide confidence intervals.
   - Overview went from about 112 to 196 fps. Method, Results and Explore hold 196–198 fps.
   - No long tasks while scrolling.
   - Switching recordings on Explore still has one 50–75 ms task: building the Sigma renderer, not the layout.
+
+## Project guide PDF (for the team's viva prep)
+- `report/guide/`: a 15-page A4 study guide written in plain language. It covers the idea, the problem, the pipeline, the model, how it is tested, honest results, architecture, a file map, install steps, an app tour, the investigation workflow, viva Q&A and a glossary.
+- The source is `guide.html` + `guide.css`; images are in `img/`, resized from `report/build/fig`. Build it with `report/guide/print_guide.ps1` (headless Edge, `--print-to-pdf`).
+- Every number comes from `report/build/facts.json` and `artifacts/metrics/results.json`. Some numbers are typed into the HTML: the LOFO grid, the result bars and the per-recording chart. Rebuild the guide if the results change.
+- A copy is in the user's `Downloads\MinorProjectDocsClg\C2-TRACE_Project_Guide.pdf`. `report/guide/` is not committed yet.
