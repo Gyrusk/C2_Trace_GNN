@@ -1,8 +1,6 @@
 /* v3 look, after checklist.design: paper ground, one grotesk, flat 24px pastel panels, white chips, no gradients/shadows.
    Loaded after app.css (base layout) and before tokens.css. */
-html.lenis, html.lenis body { height: auto; }
-.lenis.lenis-smooth { scroll-behavior: auto !important; }
-.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+[data-lenis-prevent] { overscroll-behavior: contain; }   /* inner scrollers (drawer, lists, graph) don't chain to the page */
 
 body { font-size: 16px; line-height: 1.55; }
 h1, h2, h3 { font-weight: 600; letter-spacing: -0.03em; color: var(--text); }
@@ -14,7 +12,7 @@ p { max-width: 68ch; }
 a { color: var(--text); text-underline-offset: 3px; }
 
 /* nav: logo left, text links centred, status right */
-.nav { height: var(--nav-h); background: rgba(244, 243, 238, 0.86); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+.nav { height: var(--nav-h); background: #F4F3EE;   /* opaque: a backdrop blur would be recomputed on every scrolled frame */
   border-bottom: 1px solid var(--border); padding: 0 max(24px, 4vw); display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; }
 .brand { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; display: inline-flex; align-items: center; gap: 9px; color: var(--text); }
 .brand svg { flex: none; }

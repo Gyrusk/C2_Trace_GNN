@@ -99,15 +99,19 @@ table.t tr.click { cursor: pointer; } table.t tr.click:hover td { background: va
 .note.warn { border-left-color: var(--warning); }
 .empty { padding: var(--s6); text-align: center; color: var(--text-secondary); font-size: 13.5px; }
 .err-box { padding: var(--s4); border: 1px solid #EFC7C2; background: var(--danger-muted); color: var(--danger); border-radius: var(--radius); font-size: 13px; }
-.skeleton { background: linear-gradient(90deg, var(--surface-muted), var(--background), var(--surface-muted)); background-size: 200% 100%; animation: sk 1.4s infinite; border-radius: 4px; min-height: 16px; }
-@keyframes sk { to { background-position: -200% 0; } }
+/* shimmer moves a highlight with transform (compositor only), instead of repainting background-position every frame */
+.skeleton { position: relative; overflow: hidden; background: var(--surface-muted); border-radius: 4px; min-height: 16px; }
+.skeleton::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, var(--background), transparent);
+  transform: translateX(-100%); animation: sk 1.4s infinite; will-change: transform; }
+@keyframes sk { to { transform: translateX(100%); } }
 
 /* overview */
 .overview { display: grid; grid-template-columns: 300px 1fr; gap: var(--s4); height: calc(100vh - var(--nav-h) - 24px - 150px); min-height: 460px; }
 .ov-left { display: flex; flex-direction: column; gap: var(--s2); overflow: auto; padding-right: 4px; }
 .ov-left h1 { font-size: 26px; }
 .graph-box { position: relative; min-height: 0; }
-.graph-canvas { position: absolute; inset: 0; }
+.graph-canvas { position: absolute; inset: 0; contain: strict; }
+.graph-loading { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
 .graph-tools { position: absolute; top: 10px; left: 10px; display: flex; gap: 6px; z-index: 3; flex-wrap: wrap; }
 .graph-legend { position: absolute; bottom: 10px; left: 10px; z-index: 3; background: rgba(255,255,255,0.92); border: 1px solid var(--border); border-radius: 4px; padding: 6px 10px; font-size: 11.5px; display: flex; gap: 12px; flex-wrap: wrap; }
 .legend-i { display: inline-flex; align-items: center; gap: 5px; }

@@ -66,4 +66,5 @@ if DIST.exists():
         f = (DIST / path).resolve()
         if path and f.is_file() and DIST in f.parents:
             return FileResponse(f)
-        return FileResponse(DIST / "index.html")
+        # index.html must not be cached: it names the hashed asset files, so a rebuilt frontend shows up on reload
+        return FileResponse(DIST / "index.html", headers={"Cache-Control": "no-cache"})

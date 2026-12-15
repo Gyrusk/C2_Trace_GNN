@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { gsap } from 'gsap'
 import { ArrowRight, Binary, BrainCircuit, Database, FlaskConical, GitCompareArrows, Network, RotateCcw, ShieldCheck, Timer } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { fmtN, useApi } from '../api/client'
 import { CountUp, reducedMotion, Reveal } from '../fx/motion'
@@ -135,7 +135,18 @@ function RhythmFigure({ d }: { d: any }) {
   const sy = (z: number) => sTop + (1 - (Math.max(lo, Math.min(hi, z)) - lo) / (hi - lo)) * sH
   const line = (pts: any[]) => pts.map((p, i) => `${i ? 'L' : 'M'}${x(p.t).toFixed(1)} ${sy(p.logit).toFixed(1)}`).join(' ')
   const H = sTop + sH + 34
-  const ticks = (arr: number[], y: number, color: string, op: number) => arr.map((t, i) => <line key={i} x1={x(t)} x2={x(t)} y1={y - 13} y2={y + 13} stroke={color} strokeOpacity={op} strokeWidth={1} />)
+  /* Thousands of connection ticks become a handful of <path>s: ticks are counted per pixel column and the columns are
+     grouped by count, each group drawn once with the opacity that n overlapping ticks would have (1 - (1-op)^n).
+     Same picture as one <line> per connection, but ~10 elements to paint instead of ~6,500. */
+  const ticks = (arr: number[], y: number, color: string, op: number) => {
+    const cols = new Map<number, number>()
+    for (const t of arr) { const c = Math.round(x(t) * 2) / 2; cols.set(c, (cols.get(c) ?? 0) + 1) }
+    const groups = new Map<number, string[]>()
+    for (const [c, n] of cols) { const k = Math.min(n, 12); const g = groups.get(k) ?? []; g.push(`M${c} ${y - 13}v26`); groups.set(k, g) }
+    return [...groups].map(([n, segs]) => <path key={n} d={segs.join('')} stroke={color} strokeOpacity={1 - (1 - op) ** n} strokeWidth={1} fill="none" shapeRendering="crispEdges" />)
+  }
+  const tickEls = useMemo(() => [...ticks(d.bot.all, rows[1].y, '#2F6FB3', 0.18), ...ticks(d.normal.all, rows[2].y, '#26211C', 0.2)].map((el, i) => <g key={i}>{el}</g>),
+    [d, w])   // eslint-disable-line react-hooks/exhaustive-deps
   const normMax = Math.max(...d.normal.scores.map((s: any) => s.logit))
   useEffect(() => {   // replay: a playhead sweeps the hour and uncovers the traffic (GSAP)
     const el = clip.current
@@ -161,8 +172,7 @@ function RhythmFigure({ d }: { d: any }) {
           {L > 20 && <><text className="lab" x={0} y={sTop + 16}>Model’s threat score</text>
             <text x={0} y={sTop + 34}>red = malicious</text><text x={0} y={sTop + 52}>amber = suspicious</text></>}
           <g clipPath="url(#sweep)">
-            {ticks(d.bot.all, rows[1].y, '#2F6FB3', 0.18)}
-            {ticks(d.normal.all, rows[2].y, '#26211C', 0.2)}
+            {tickEls}
             {d.bot.to_c2.map((t: number, i: number) => <circle key={i} cx={x(t)} cy={rows[0].y} r={7} fill="#D94F3D" />)}
             <path d={line(d.normal.scores)} fill="none" stroke="#26211C" strokeWidth={2} />
             <path d={line(d.bot.scores)} fill="none" stroke="#D94F3D" strokeWidth={2.5} />

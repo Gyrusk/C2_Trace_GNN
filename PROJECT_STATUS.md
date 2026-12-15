@@ -120,3 +120,56 @@ None. Known weakness: small host counts → wide confidence intervals.
 - The user found the camera push-ins in the README GIFs distracting. New `NOZOOM=1` take (`tools/video/film.js` switch): no camera moves, full app view, captions in a bottom subtitle strip. Only the GIFs were re-cut from it (`tools/video/gif-source.mp4`). The launch video `brag-output/brag.mp4` is unchanged and was approved by the user, so don't re-render it.
 - Added handoff docs so the project can be picked up cold: `AGENTS.md` (start here), `docs/HISTORY.md` (every step in order, with reasons), `docs/ARCHITECTURE.md` (code map, data flow, API, pages). Refreshed `docs/DEMO_GUIDE.md` for the v3 UI; marked the spec's UI section as superseded.
 - The agent-specific notes file is kept local only (excluded via `.git/info/exclude`); `AGENTS.md` carries the same rules in the repo.
+
+## 2026-12-14 — Newer-dataset survey (research only)
+- Looked for a dataset newer than CTU-13 (2011). Findings in `docs/DATASET_SURVEY.md`. Nothing downloaded, no code changed.
+- No public dataset combines a shared multi-host network, host-level C2 labels with onset, and many modern families.
+- Best candidates: CTU-SME-11 (2023, same lab, 11 real devices; its archives bundle pcaps, so it needs the user's decision under the no-pcap rule) and DEDALE (2025, 30 workstations, one APT with C2 beaconing; Zeek logs downloadable without pcaps). CESNET-CC25 was judged a poor fit (lab VMs vs ISP backbone, folder-level labels).
+
+## 2026-12-14 — Minor project report (Word + PDF)
+- Output: `report/C2-TRACE_Minor_Project_Report.docx` and `.pdf` (57 pages). This is a joint report of the two-student team, course MCN461P, M.Tech CNE, 2026-27. Title: "Behaviour-Based Detection of Malware Command-and-Control Traffic Using Graph Neural Networks".
+- Layout follows the RVCE 2024/2025 templates: cover, certificate, declaration, acknowledgement, abstract, TOC, lists of figures and tables, glossary, chapters 1-9, references (IEEE, 30 entries), Appendix A and a plagiarism-report placeholder. Body text is Times New Roman 12 pt, 1.5 spacing, margins L1.5" R/T/B1".
+- Rebuild steps, run from `report/build`:
+  - `.\.venv\Scripts\python.exe -X utf8 report\build\make_facts_and_charts.py` (from the repo root). It writes `facts.json` and the charts in `fig/`.
+  - `node render_diagrams.mjs`
+  - `node capture_app.mjs` (needs the app running on port 8765)
+  - `node build_report.js`
+  - `powershell -ExecutionPolicy Bypass -File finalize_word.ps1` (Word COM updates the TOC and fields, then exports the PDF)
+- Every number in the report comes from `results.json`, the manifests or `facts.json`.
+- Still for the user to do: signatures on the certificate and declaration, and the plagiarism report attachment.
+- Later the same day the user asked for the layout of the department's internship report (an internship report in the user's Downloads) to be copied. The report was reformatted to match it (now 59 pages). Changes:
+  - Margins are L/R 1700 twips.
+  - Front pages have a thick-thin page border and a "Page n" footer.
+  - Body pages have the title above a thick-thin rule and the footer "M.Tech, Dept of CSE, RVCE | 2026-2027 | Page x of y".
+  - Chapters open with "CHAPTER n" on the left and the title centred below it. Section headings are in capitals.
+  - Bullets are ➢ arrows and captions are bold ("Figure x.y:").
+  - The contents and the lists of figures and tables are borderless tables. Their page numbers are PAGEREF fields on bookmarks, which `finalize_word.ps1` updates, including in the footers.
+- Then, at the user's request, the report was cut from 59 to 34 pages: 9 front pages, 22 chapter pages, 2 pages of references and 1 plagiarism page.
+  - All nine chapters are kept, rewritten in a plainer voice. The glossary and the appendix were dropped.
+  - Author order on the title page was changed. The acknowledgement no longer thanks the CTU-13 authors.
+  - The references are the 16 papers from the PPTs, with HADGA (Sun et al.) as the base paper.
+  - The cover, certificate and declaration have more slack, so they don't spill onto a second page in Word.
+  - Next, references were cut to 9 at the user's request: HADGA [1], the 7 other survey papers from the PPTs, and the TGN paper (Rossi et al.). Citation numbers [n] now appear only in the literature survey (section 1.2); the user doesn't want them anywhere else. The report is now 33 pages. The ➢ bullets stay: the RVCE guide says nothing about bullet style.
+  - `build_report.js` honours a `REPORT_OUT` environment variable, and `finalize_word.ps1` takes `-Docx`. This lets you build to another path while the report is open in Word.
+  - Final report layout (32 pages):
+    - From chapter 1 on, margins are 2.0 / 1.8 / 2.2 / 2.0 cm (left / right / top / bottom), with the header 1.0 cm and the footer 0.9 cm from the edge. The footer year is centred.
+    - Type sizes: chapter titles 16 pt, section headings (6.1 …) 14 pt, sub-sections 12 pt bold, body 12 pt.
+    - One-page chapters show a single page number in the contents. `finalize_word.ps1` freezes those cells and always closes the document, even after an error.
+    - A copy is in the user's `Downloads\MinorProjectDocsClg\MinorProjectReport_Final.docx/.pdf`.
+
+## UI performance pass (frontend)
+- The user reported the UI as laggy, so it was tuned for 60, 144 and 200 Hz displays.
+- What changed:
+  - **Smooth scrolling (Lenis) removed.** Scrolling is native and runs on the compositor thread.
+  - **The unused Vanta / three.js background removed.** The `three`, `vanta`, `lenis` and `@types/three` packages were uninstalled.
+  - **Pages are lazy-loaded** and warmed in the background once the first page is up. The main bundle went from 799 KB to 437 KB; Sigma and D3 are now in their own chunks.
+  - **The Overview rhythm chart draws about 10 binned `<path>`s** instead of 6,486 `<line>`s. That page went from 6,742 to 317 DOM elements.
+  - **The nav bar is opaque** instead of using `backdrop-filter: blur`.
+  - **The skeleton shimmer animates with `transform`** instead of `background-position`.
+  - **The graph layout runs in a Web Worker** (`frontend/src/graph/fa2.worker.ts`), with a main-thread fallback.
+  - **The graph's particle layer** draws one batched path per frame and skips frames with nothing to draw. It is sized by a ResizeObserver, and the fps label is updated without a React re-render.
+- The backend now serves `index.html` with `Cache-Control: no-cache`, so a rebuilt frontend shows up on reload.
+- Measured in the built-in browser on a 200 Hz panel, during scripted scrolling:
+  - Overview went from about 112 to 196 fps. Method, Results and Explore hold 196–198 fps.
+  - No long tasks while scrolling.
+  - Switching recordings on Explore still has one 50–75 ms task: building the Sigma renderer, not the layout.
