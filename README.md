@@ -87,11 +87,22 @@ The hardest test: **leave one malware family out.** In each of six rounds, one f
 
 ## Try it
 
-On Windows:
+Needs Git, Python 3.12 and Node 20+. Clone this branch: `git clone -b ui-v2 https://github.com/Gyrusk/C2_Trace_GNN.git`.
+
+**Quick start: no training, no GPU.** Uses the processed flows and trained models from the [`data-v1` release](https://github.com/Gyrusk/C2_Trace_GNN/releases/tag/data-v1) (one ~610 MB zip, SHA-256 checked):
+
+```powershell
+.\setup.ps1 -Prepared -Cpu   # one time: Python env, packages, web app build, prepared data + models
+.\run.ps1                    # then, any time, offline: http://127.0.0.1:8765
+```
+
+Already have the zip (e.g. on a USB stick)? `.\setup.ps1 -Zip D:\c2trace-prepared-v1.zip -Cpu`. Linux/macOS: `./setup.sh --prepared --cpu` (or `--zip=PATH`), then `./run.sh`.
+
+**Full rebuild from the raw dataset:**
 
 ```powershell
 .\setup.ps1 -Data -Train   # one time: Python env, packages, web app build, dataset (~2.5 GB of flow records), training
-.\run.ps1                  # then, any time, offline: http://127.0.0.1:8765
+.\run.ps1
 ```
 
 Linux/macOS: `./setup.sh --data --train`, then `./run.sh`. Add `-Cpu` / `--cpu` for CPU-only PyTorch. `run` never downloads or trains anything.
@@ -104,7 +115,7 @@ cd frontend; npm run build; cd ..
 .\run.ps1
 ```
 
-Model checkpoints, predictions, the demo cache and the raw-IP host manifest are generated, not stored in the repo. `-Data` downloads the flows and rebuilds the manifest; `-Train` trains the models and writes everything the app reads.
+Model checkpoints, predictions, the demo cache and the raw-IP host manifest are generated, not stored in the repo. `-Data` downloads the flows and rebuilds the manifest; `-Train` trains the models and writes everything the app reads. `-Prepared` installs the same generated files from the release instead (built by `scripts/make_prepared_bundle.py`; it leaves out the raw download and the raw-IP manifest, which the app does not need).
 
 > Research prototype. It runs locally and replays **recorded** traffic only. It cannot operate malware, contact captured destinations, generate traffic or act on a live network.
 

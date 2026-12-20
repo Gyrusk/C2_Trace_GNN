@@ -235,3 +235,9 @@ None. Known weakness: small host counts → wide confidence intervals.
   - The fair-test grid on How it works is now one round at a time: Learn from / Set the alarm line on / Test on boxes, with a round picker that auto-advances.
   - README rewritten for ui-v2 (new screenshots in `docs/media/v2/`, made by `frontend/tests/capture_readme.mjs`). `master` keeps the old README.
   - "Full metrics" (was "Full metrics for examiners") is now a single table: 5 models × normal rule / confirmation rule (caught, false alarms, typical alert) + ranking quality. `ResultsDetail.tsx` is no longer used by the UI.
+
+## 2026-12-20 - Prepared-files release (run without training or a GPU)
+- `scripts/make_prepared_bundle.py` zips every git-ignored file under data/processed, artifacts/runs, artifacts/predictions and artifacts/demo_cache (181 files, 660 MB unpacked, 611 MB zip, SHA-256 eeef1a1a...a9b7). Raw CTU-13 download, raw-IP host manifest, logs and app.sqlite are left out.
+- `scripts/fetch_prepared.py` downloads it from release `data-v1` (or uses `--zip PATH`), checks the SHA-256, only writes the allowed folders, refuses to overwrite without `--force`.
+- `setup.ps1 -Prepared [-Cpu]` / `-Zip PATH`; `setup.sh --prepared` / `--zip=PATH`. README Try-it section updated.
+- Tested: app with CUDA hidden (`CUDA_VISIBLE_DEVICES=-1`) loads all 5 models; fresh TGN replay S11 0.85 s, S03 4.25 s on CPU. Clean worktree + `--zip` install + CPU API check passed.

@@ -40,3 +40,6 @@ artifacts/**/*.joblib
 artifacts/**/*.pth
 data/manifests/hosts_labelled.json
 tools/video/*.mp4
+
+# prepared-files zip for the GitHub release (scripts/make_prepared_bundle.py)
+build/

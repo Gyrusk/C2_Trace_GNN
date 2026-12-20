@@ -2,7 +2,9 @@
 #   .\setup.ps1              -> Python venv + packages, frontend build
 #   .\setup.ps1 -Data        -> also download CTU-13 .binetflow files (passive flow records only) and preprocess
 #   .\setup.ps1 -Data -Train -> also train/evaluate all models (GPU recommended; several hours on CPU)
-param([switch]$Data, [switch]$Train, [switch]$Cpu)
+#   .\setup.ps1 -Prepared    -> instead of -Data -Train: get the processed flows + trained models (~610 MB)
+#                               from the GitHub release; no training, no GPU needed. Add -Zip <path> for a local copy.
+param([switch]$Data, [switch]$Train, [switch]$Cpu, [switch]$Prepared, [string]$Zip)
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 function Invoke-Step($what, [scriptblock]$cmd) { Write-Host "`n== $what" -ForegroundColor Cyan; & $cmd; if ($LASTEXITCODE -ne 0) { throw "$what failed ($LASTEXITCODE)" } }
@@ -14,6 +16,10 @@ Invoke-Step 'Install Python packages' { & $py -m pip install --upgrade pip; & $p
 Invoke-Step 'Install frontend packages' { Push-Location frontend; npm ci; Pop-Location }
 Invoke-Step 'Build frontend' { Push-Location frontend; npm run build; Pop-Location }
 
+if ($Prepared -or $Zip) {
+  $fa = @('-X', 'utf8', 'scripts\fetch_prepared.py'); if ($Zip) { $fa += @('--zip', $Zip) }
+  Invoke-Step 'Install prepared data and models' { & $py @fa }
+}
 if ($Data) {
   Invoke-Step 'Download CTU-13 flow files' { & $py -X utf8 scripts\download_dataset.py }
   Invoke-Step 'Verify and index'          { & $py -X utf8 scripts\extract_dataset.py }
