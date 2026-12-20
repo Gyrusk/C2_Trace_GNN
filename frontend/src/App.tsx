@@ -7,10 +7,11 @@ import Home from './pages/Home'
 
 // Pages load on demand: the graph (Sigma/graphology) and chart (D3) code is fetched only for the pages that use it.
 const load = {
+  how: () => import('./pages/How'),
   demo: () => import('./pages/Demo'),
   results: () => import('./pages/Results'),
 }
-const Demo = lazy(load.demo), Results = lazy(load.results)
+const How = lazy(load.how), Demo = lazy(load.demo), Results = lazy(load.results)
 
 export default function App() {
   const [scenario, setScenarioRaw] = useState(() => localStorage.getItem('c2trace.scenario') ?? 'S11')
@@ -29,12 +30,12 @@ export default function App() {
         <Suspense fallback={<div className="page" style={{ minHeight: '60vh' }} />}>
           <Routes>
             <Route path="/" element={<Home />} />
+            <Route path="/how" element={<How />} />
             <Route path="/demo" element={<Demo />} />
             <Route path="/results" element={<Results />} />
             {/* earlier versions had more tabs; their links land on the tab that now holds that content */}
-            <Route path="/method" element={<Navigate to="/" replace />} />
-            <Route path="/how" element={<Navigate to="/" replace />} />
-            <Route path="/model" element={<Navigate to="/" replace />} />
+            <Route path="/method" element={<Navigate to="/how" replace />} />
+            <Route path="/model" element={<Navigate to="/how" replace />} />
             <Route path="/explore" element={<Navigate to="/demo" replace />} />
             <Route path="/explorer" element={<Navigate to="/demo" replace />} />
             <Route path="/research" element={<Navigate to="/results" replace />} />

@@ -196,3 +196,37 @@ None. Known weakness: small host counts → wide confidence intervals.
   - `frontend/tests/app.spec.ts` was rewritten for 3 tabs. 7 tests × 4 viewports = 28 passed.
   - pytest: 27 passed.
 - `tools/video/film.js` and `report/build/capture_app.mjs` still target the v3 UI. The video, report and deck were made from v3 and were not re-rendered.
+
+## 2026-12-20 — UI v2 "one line per computer" (branch `ui-v2` only)
+- **Branches.** `master` keeps the original 5-tab UI. `ui-v2` holds the redesigned UI. The two are kept apart on purpose and are never merged. Switching branches changes the served UI only after `npm run build`.
+- **Why.** Feedback: five models is too many to compare. Compare ours with the base paper, add a small novelty, and show why ours is better, in 3–4 tabs.
+- **Design.** Follows the antialgorithm skill's interface rules: the layout comes from the question each screen answers, not the stat-card dashboard default. The skill was read, not installed.
+  - White background, ink type, hairlines instead of rounded panels.
+  - Colour carries meaning only: red = malicious / false alarm, amber = suspicious, blue = our model's marks.
+  - One large statement per tab.
+- **Models compared.**
+  - Ours (TGN).
+  - "Base paper approach" = snapshot GraphSAGE + LSTM, the closest model in this project to HADGA's snapshot-based dynamic GNN.
+  - Random Forest.
+  - The other two models stay in the folded examiner section (`ResultsDetail`).
+- **Tabs.**
+  1. **Overview** (`/`, `pages/Home.tsx`): headline, the bot-rhythm figure, and "What this project adds". The three additions: the confirmation rule, a memory with no cut-off, and an explanation for every alert.
+  2. **How it works** (`/how`, `pages/How.tsx`): the same real hour drawn as each model sees it. The base paper approach sees 2-min snapshots and keeps the last 8 (from `scripts/train_graph_baselines.py`). Ours keeps a running memory. A time slider shows what each still remembers. Then the model steps and the leave-one-family-out grid.
+  3. **Live demo** (`/demo`): ours vs the base paper approach on the same hour, one row per computer. Each 2-minute check is one cell coloured by tier. Then reveal (✓/✗ per model) and investigate. On S11, ours caught 3/3 and the base paper approach 2/3, with 0 false alarms each.
+  4. **Results** (`/results`):
+     - A rule switch: the confirmation rule (k tuned on validation) or the normal alarm line, plus a what-if k = 1..5.
+     - A 3-column scoreboard.
+     - 34 infected computers drawn as lines, with each model's alarm time on a log axis.
+     - 35 normal computers drawn as squares, red for a false alarm.
+     - A "What these numbers do not say" list. It states that Random Forest wins under the normal line (33/34), and that the rule delays our alert from 1.6 to 23 min.
+- **Backend.** New `backend/services/alerts.py` and `GET /api/results/alerts?models=…`. They recompute the IEEE-paper rules per computer from `artifacts/runs/<model>/lofo_<fam>/main/predictions.parquet`. Results match the paper:
+
+  | Model | Normal rule (caught, false alarms) | Confirmation rule (caught, false alarms) |
+  |---|---|---|
+  | Ours (TGN) | 24/34, 4/35 | 28/34, 4/35 |
+  | Base paper approach | 24/34, 4/35 | 22/34, 6/35 |
+  | Random Forest | 33/34, 3/35 | 21/34, 3/35 |
+
+- **Tests.**
+  - pytest: new `test_results_alerts_match_lofo_counts`; 28 passed.
+  - Playwright: rewritten for 4 tabs; 8 tests × 4 viewports = 32 passed.

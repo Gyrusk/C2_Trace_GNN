@@ -68,3 +68,18 @@ def test_no_command_or_file_endpoints():
     from backend.main import app
     paths = {getattr(r, "path", "") for r in app.routes}
     assert not any(k in p for p in paths for k in ("exec", "shell", "file", "download", "upload"))
+
+
+def test_results_alerts_match_lofo_counts(client):
+    """The per-computer alarm view must agree with the stored LOFO evaluation (normal rule) and cover 34 + 35 computers."""
+    r = client.get("/api/results/alerts?models=tgn,sage_lstm,rf")
+    assert r.status_code == 200
+    data = r.json()
+    _no_ip(data)
+    lofo = client.get("/api/results/lofo").json()
+    for m, a in data.items():
+        tp = sum(int(f["detected"].split("/")[0]) for f in lofo[m]["folds"].values() if f["status"] == "ok")
+        fp = sum(int(f["false_positive_hosts"].split("/")[0]) for f in lofo[m]["folds"].values() if f["status"] == "ok")
+        assert (a["normal_rule"]["caught"], a["normal_rule"]["false_alarms"]) == (tp, fp)
+        assert a["normal_rule"]["infected"] == 34 and a["normal_rule"]["normal"] == 35
+        assert all(1 <= f["k_val"] <= 5 for f in a["folds"].values())

@@ -4,14 +4,14 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useApi, type Status } from '../api/client'
 
-export const TABS = [['/', 'How it works'], ['/demo', 'Live demo'], ['/results', 'Results']] as const
+export const TABS = [['/', 'Overview'], ['/how', 'How it works'], ['/demo', 'Live demo'], ['/results', 'Results']] as const
 
 /* Mark: three nodes, one of them the bot. */
 export const Logo = () => (
   <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
     <path d="M5 16 L11 5 L17 15 Z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-    <circle cx="5" cy="16" r="3" fill="#F4F3EE" stroke="currentColor" strokeWidth="1.6" />
-    <circle cx="11" cy="5" r="3" fill="#F4F3EE" stroke="currentColor" strokeWidth="1.6" />
+    <circle cx="5" cy="16" r="3" fill="#fff" stroke="currentColor" strokeWidth="1.6" />
+    <circle cx="11" cy="5" r="3" fill="#fff" stroke="currentColor" strokeWidth="1.6" />
     <circle cx="17" cy="15" r="3.4" fill="#D94F3D" />
   </svg>
 )

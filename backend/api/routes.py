@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+from backend.services import alerts  # noqa: E402
 from backend.services import incidents as inc_store  # noqa: E402
 from backend.services import store  # noqa: E402
 from backend.services.state import STATE  # noqa: E402
@@ -400,6 +401,14 @@ def results_calibration():
 @router.get("/results/hosts")
 def results_hosts():
     return store.results().get("hosts", {})
+
+
+@router.get("/results/alerts")
+def results_alerts(models: str = "tgn,sage_lstm,rf"):
+    """Per-computer alarm times on the LOFO test under the normal and the confirmation rule (see services/alerts.py)."""
+    want = [m for m in models.split(",") if m in store.MODEL_LABELS][:5]
+    out = {m: alerts.alerts(m) for m in want}
+    return {m: v for m, v in out.items() if v is not None}
 
 
 @router.get("/training/history")

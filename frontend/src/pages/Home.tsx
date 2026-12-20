@@ -1,62 +1,69 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { gsap } from 'gsap'
-import { ArrowRight, Clock, Network, RotateCcw } from 'lucide-react'
+import { ArrowRight, RotateCcw } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { fmtN, useApi } from '../api/client'
+import { fmtN, useApi, type Alerts } from '../api/client'
 import { reducedMotion, Reveal } from '../fx/motion'
 
 export const dur = (s: number | null | undefined) => s == null ? '—' : s < 90 ? `${Math.round(s)} s` : s < 5400 ? `${(s / 60).toFixed(1)} min` : `${(s / 3600).toFixed(1)} h`
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`
 
-/* Tab 1: what the project does, in one picture and three steps. */
+/* Tab 1. The question a visitor brings: can you tell a bot from a normal computer without reading its traffic?
+   The page answers with one real hour of one real bot, then the three things this project adds. */
 export default function Home() {
   const story = useApi<any>('/story')
+  const al = useApi<Record<string, Alerts>>('/results/alerts?models=tgn,sage_lstm,rf')
   const ds = useApi<any>('/dataset/summary')
-  const res = useApi<any>('/results')
   const events = Object.values<any>(ds.data?.preprocess ?? {}).reduce((a, s) => a + (s.retained_events ?? 0), 0)
-  const P = res.data?.tgn_model
-
-  const steps = [
-    { icon: Network, n: events ? fmtN(events) : '…', h: 'Read the connections', p: 'Who talked to whom, and when. No message contents.' },
-    { icon: Clock, n: 'Memory', h: 'Remember each computer', p: 'A temporal graph network keeps a running memory of every computer.' },
-    { icon: RotateCcw, n: 'Every 2 min', h: 'Score every computer', p: 'Clear, Suspicious or Malicious, using only what has already happened.' },
-  ]
+  const o = al.data?.tgn, b = al.data?.sage_lstm
+  const d = story.data
 
   return (
-    <div className="wrap">
-      <section className="hero">
-        <h1>We spot infected computers by the rhythm of their traffic.</h1>
-        <p className="sub">Malware has to check in with its controller. Even when the content is hidden, that habit shows.</p>
-      </section>
-
-      {story.data && <RhythmFigure d={story.data} />}
-
-      <section className="sec">
-        <div className="sec-head"><h2>How it works</h2></div>
-        <Reveal className="steps3" stagger={0.06}>
-          {steps.map((s, i) => { const Icon = s.icon; return (
-            <div className="step3" key={i}>
-              <div className="step3-top"><span className="pipe-i">{i + 1}</span><Icon size={20} strokeWidth={1.6} /></div>
-              <div className="num-l">{s.n}</div>
-              <h3>{s.h}</h3>
-              <p>{s.p}</p>
-            </div>) })}
-        </Reveal>
-        {P && <p className="center small muted" style={{ marginTop: 18 }}>{fmtN(P.parameters)} learned parameters · {fmtN(P.test_events_per_second)} connections per second on a laptop GPU</p>}
-        <div className="cta-row">
-          <Link className="btn primary" to="/demo">Try the live demo <ArrowRight size={16} /></Link>
-          <Link className="btn" to="/results">See the results</Link>
+    <div className="wrap v2">
+      <section className="v2-hero">
+        <h1 className="poster">A bot has to{' '}<br />phone home.{' '}<br /><span className="red">We listen for{' '}<br />the rhythm.</span></h1>
+        <div className="v2-hero-side">
+          <p>Malware on an infected computer keeps checking in with the server that controls it. The messages can be encrypted, but the timing cannot hide.</p>
+          <p className="mono small">{events ? fmtN(events) : '…'} real connections · 13 recordings · 7 malware families · CTU-13, CTU Prague</p>
         </div>
       </section>
 
-      <footer className="foot"><span>C2-TRACE · behaviour-based detection of malware command-and-control traffic</span><span>Data: CTU-13 (CTU Prague). Computers shown as anonymous ids.</span></footer>
+      {d && <RhythmFigure d={d} />}
+
+      <section className="v2-new">
+        <h2>What this project adds</h2>
+        <Reveal className="new-rows" stagger={0.08}>
+          <div className="new-row">
+            <div className="new-num">{o && b ? <>{o.confirm_rule.caught}<small>/{o.confirm_rule.infected}</small></> : '…'}</div>
+            <div><h3>A confirmation rule before raising the alarm</h3>
+              <p>The alarm goes off only when a computer stays suspicious for several checks in a row. With it, our model caught {o ? o.confirm_rule.caught : '…'} of {o?.confirm_rule.infected ?? '…'} bots it had never seen
+                (the base paper’s approach: {b ? b.confirm_rule.caught : '…'}), with {o ? o.confirm_rule.false_alarms : '…'} false alarms out of {o?.confirm_rule.normal ?? '…'} normal computers. The price: the alert comes later.</p></div>
+          </div>
+          <div className="new-row">
+            <div className="new-num">16<small> min → no limit</small></div>
+            <div><h3>A memory that never resets</h3>
+              <p>The base paper’s approach looks at the network as 2-minute snapshots and remembers the last 8. Our model updates each computer’s memory on every single connection, with no cut-off.</p></div>
+          </div>
+          <div className="new-row">
+            <div className="new-num word">when<br />where<br />who</div>
+            <div><h3>Every alert explains itself</h3>
+              <p>Instead of a bare label, each alert shows when the behaviour began, which server the computer kept calling, how regularly, and which other computers are involved.</p></div>
+          </div>
+        </Reveal>
+        <div className="cta-row left">
+          <Link className="btn primary" to="/how">How it works <ArrowRight size={16} /></Link>
+          <Link className="btn" to="/demo">Try the live demo</Link>
+        </div>
+      </section>
+
+      <footer className="foot"><span>C2-TRACE · behaviour-based detection of malware command-and-control traffic</span><span>Computers are shown as anonymous ids. No message contents are used.</span></footer>
     </div>
   )
 }
 
 /* One real bot vs one normal workstation over the same hour, with the stored (held-out) TGN scores. */
-function RhythmFigure({ d }: { d: any }) {
+export function RhythmFigure({ d }: { d: any }) {
   const box = useRef<HTMLDivElement>(null)
   const clip = useRef<SVGRectElement>(null)
   const [w, setW] = useState(900)
@@ -83,7 +90,7 @@ function RhythmFigure({ d }: { d: any }) {
     for (const [c, n] of cols) { const k = Math.min(n, 12); const g = groups.get(k) ?? []; g.push(`M${c} ${y - 13}v26`); groups.set(k, g) }
     return [...groups].map(([n, segs]) => <path key={n} d={segs.join('')} stroke={color} strokeOpacity={1 - (1 - op) ** n} strokeWidth={1} fill="none" shapeRendering="crispEdges" />)
   }
-  const tickEls = useMemo(() => [...ticks(d.bot.all, rows[1].y, '#2F6FB3', 0.18), ...ticks(d.normal.all, rows[2].y, '#26211C', 0.2)].map((el, i) => <g key={i}>{el}</g>),
+  const tickEls = useMemo(() => [...ticks(d.bot.all, rows[1].y, '#26211C', 0.2), ...ticks(d.normal.all, rows[2].y, '#26211C', 0.2)].map((el, i) => <g key={i}>{el}</g>),
     [d, w])   // eslint-disable-line react-hooks/exhaustive-deps
   const normMax = Math.max(...d.normal.scores.map((s: any) => s.logit))
   useEffect(() => {   // replay: a playhead sweeps the hour and uncovers the traffic
@@ -95,7 +102,7 @@ function RhythmFigure({ d }: { d: any }) {
     return () => { tw.kill(); el.setAttribute('width', '100%') }
   }, [run])
   return (
-    <Reveal className="figure">
+    <Reveal className="figure v2-fig">
       <div className="fig-top">
         <h2>A real bot checks in with its controller every {dur(d.bot.median_interval_s)}.</h2>
         <div className="fig-controls"><button className="btn" onClick={() => setRun(r => r + 1)}><RotateCcw size={15} /> Replay</button></div>
@@ -106,8 +113,8 @@ function RhythmFigure({ d }: { d: any }) {
           {rows.map(r => <g key={r.y}><line x1={L} x2={w - R} y1={r.y} y2={r.y} stroke="#EEE9E0" /><text className="lab" x={narrow ? L : 0} y={narrow ? r.y - 18 : r.y + 5}>{r.label}</text></g>)}
           <rect x={L} y={sTop} width={W} height={sy(d.thresholds.upper) - sTop} fill="#F6DDD7" />
           <rect x={L} y={sy(d.thresholds.upper)} width={W} height={sy(d.thresholds.lower) - sy(d.thresholds.upper)} fill="#F7EAD2" />
-          {narrow && <text className="lab" x={L} y={sTop - 10}>Threat score (red = malicious)</text>}
-          {L > 20 && <><text className="lab" x={0} y={sTop + 16}>Threat score</text>
+          {narrow && <text className="lab" x={L} y={sTop - 10}>Our model’s score (red = malicious)</text>}
+          {L > 20 && <><text className="lab" x={0} y={sTop + 16}>Our model’s score</text>
             <text x={0} y={sTop + 34}>red = malicious</text><text x={0} y={sTop + 52}>amber = suspicious</text></>}
           <g clipPath="url(#sweep)">
             {tickEls}

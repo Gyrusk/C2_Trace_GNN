@@ -71,3 +71,13 @@ export const fmt3 = (n: number | null | undefined) => n == null ? '—' : n.toFi
 export const fmtBytes = (b: number) => b < 1024 ? `${b} B` : b < 1048576 ? `${(b / 1024).toFixed(1)} KB` : `${(b / 1048576).toFixed(1)} MB`
 export const MODEL_LABEL: Record<string, string> = { tgn: 'TGN + MLP (proposed)', sage_lstm: 'Snapshot GraphSAGE + LSTM', sage_static: 'Static GraphSAGE', rf: 'Random Forest', mlp_flow: 'Non-temporal MLP' }
 export const MODEL_ORDER = ['tgn', 'sage_lstm', 'sage_static', 'rf', 'mlp_flow']
+
+/* v2: the three models the UI compares. The base paper (HADGA, IEEE IoT-J 2025) learns from graph snapshots over time;
+   our snapshot GraphSAGE + LSTM is the closest model of that kind in this project, so it stands in for it. */
+export const V2_MODELS = ['tgn', 'sage_lstm', 'rf'] as const
+export const V2_NAME: Record<string, string> = { tgn: 'Ours', sage_lstm: 'Base paper approach', rf: 'Random Forest' }
+export const V2_SUB: Record<string, string> = { tgn: 'temporal graph network', sage_lstm: 'graph snapshots + LSTM', rf: 'classic machine learning' }
+export interface AlertTally { caught: number; infected: number; false_alarms: number; normal: number; median_min: number | null }
+export interface AlertHost { id: string; scenario: string; family: string; infected: boolean; span_min: number; normal_min: number | null; confirm_min: (number | null)[]; k_val: number }
+export interface Alerts { model: string; label: string; folds: Record<string, { upper: number; lower: number; k_val: number }>; hosts: AlertHost[];
+  normal_rule: AlertTally; confirm_rule: AlertTally; confirm_by_k: Record<string, AlertTally> }
