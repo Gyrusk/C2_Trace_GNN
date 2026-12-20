@@ -43,14 +43,14 @@ for (const p of PAGES) {
   })
 }
 
-test('demo: ours vs base paper, reveal, investigate', async ({ page }) => {
+test('demo: ours vs snapshot GNN, reveal, investigate', async ({ page }) => {
   const errors = watchErrors(page)
   await page.goto('/demo')
   await page.getByRole('button', { name: 'Run detection' }).click()
   await expect(page.getByRole('button', { name: 'Reveal the truth' })).toBeVisible({ timeout: 30_000 })
   await expect(page.locator('.verdict-row').first().locator('.strip')).toHaveCount(2)
   await page.getByRole('button', { name: 'Reveal the truth' }).click()
-  await expect(page.locator('.score-line')).toContainText('Base paper approach')
+  await expect(page.locator('.score-line')).toContainText('Snapshot GNN')
   await page.locator('.host-id').first().click()
   await expect(page.getByText('Threat score over time')).toBeVisible({ timeout: 20_000 })
   expect(errors).toEqual([])

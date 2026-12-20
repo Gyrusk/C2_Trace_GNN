@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { fmtN, useApi } from '../api/client'
 
-const SNAP_S = 120, SEQ = 8   // base-paper-style model: 2-minute snapshots, the last 8 kept (scripts/train_graph_baselines.py)
+const SNAP_S = 120, SEQ = 8   // snapshot GNN (base paper's method): 2-minute snapshots, the last 8 kept (scripts/train_graph_baselines.py)
 
 /* Tab 2. One question: what does each model actually get to see? Answered by drawing the same real hour twice. */
 export default function How() {
@@ -15,7 +15,7 @@ export default function How() {
       <section className="v2-hero tight">
         <h1 className="poster">Same traffic.{' '}<br />Two memories.</h1>
         <div className="v2-hero-side">
-          <p>The base paper’s approach takes a picture of the network every 2 minutes and remembers the last {SEQ}. Ours keeps a running memory of every computer and updates it on every connection.</p>
+          <p>The base paper’s snapshot GNN takes a picture of the network every 2 minutes and remembers the last {SEQ}. Ours keeps a running memory of every computer and updates it on every connection.</p>
           <p className="small muted">Drag the slider. Faded parts are what that model has already forgotten.</p>
         </div>
       </section>
@@ -71,9 +71,9 @@ function TwoMemories({ d }: { d: any }) {
   const countA = c2.filter(inMemA).length, countB = c2.filter(seen).length
   return (
     <div className="v2-fig memfig" ref={box}>
-      <svg width={w} height={H} viewBox={`0 0 ${w} ${H}`} className="rhythm" role="img" aria-label="The same hour of bot traffic as seen by the base paper approach and by our model">
+      <svg width={w} height={H} viewBox={`0 0 ${w} ${H}`} className="rhythm" role="img" aria-label="The same hour of bot traffic as seen by the snapshot GNN and by our model">
         {/* lane A: snapshots */}
-        <text className="lab" x={0} y={narrow ? yA - 12 : yA + 18}>Base paper approach</text>
+        <text className="lab" x={0} y={narrow ? yA - 12 : yA + 18}>Snapshot GNN</text>
         {!narrow && <text x={0} y={yA + 36}>2-min pictures, last {SEQ} kept</text>}
         {Array.from({ length: nBlocks }, (_, i) => <rect key={i} x={x(i * SNAP_S) + 0.5} y={yA} width={Math.max(1, x(Math.min(T, (i + 1) * SNAP_S)) - x(i * SNAP_S) - 1.5)} height={h}
           fill={kept(i) ? '#E9EEF4' : '#F5F5F3'} stroke={i === blockNow ? '#26211C' : 'none'} />)}
@@ -90,7 +90,7 @@ function TwoMemories({ d }: { d: any }) {
       </svg>
       <input className="v2-range" type="range" min={SNAP_S} max={T} step={10} value={now} onChange={e => setNow(+e.target.value)} aria-label="Move the current time" />
       <div className="mem-read">
-        <div><b>{countA}</b> check-ins to the controller still in the base paper approach’s memory</div>
+        <div><b>{countA}</b> check-ins to the controller still in the snapshot GNN’s memory</div>
         <div><b className="ink">{countB}</b> in ours</div>
       </div>
     </div>

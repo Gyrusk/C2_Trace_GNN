@@ -38,12 +38,12 @@ export default function Home() {
             <div className="new-num">{o && b ? <>{o.confirm_rule.caught}<small>/{o.confirm_rule.infected}</small></> : '…'}</div>
             <div><h3>A confirmation rule before raising the alarm</h3>
               <p>The alarm goes off only when a computer stays suspicious for several checks in a row. With it, our model caught {o ? o.confirm_rule.caught : '…'} of {o?.confirm_rule.infected ?? '…'} bots it had never seen
-                (the base paper’s approach: {b ? b.confirm_rule.caught : '…'}), with {o ? o.confirm_rule.false_alarms : '…'} false alarms out of {o?.confirm_rule.normal ?? '…'} normal computers. The price: the alert comes later.</p></div>
+                (the snapshot GNN from the base paper: {b ?b.confirm_rule.caught : '…'}), with {o ? o.confirm_rule.false_alarms : '…'} false alarms out of {o?.confirm_rule.normal ?? '…'} normal computers. The price: the alert comes later.</p></div>
           </div>
           <div className="new-row">
             <div className="new-num">16<small> min → no limit</small></div>
             <div><h3>A memory that never resets</h3>
-              <p>The base paper’s approach looks at the network as 2-minute snapshots and remembers the last 8. Our model updates each computer’s memory on every single connection, with no cut-off.</p></div>
+              <p>The snapshot GNN from the base paper looks at the network as 2-minute snapshots and remembers the last 8. Our model updates each computer’s memory on every single connection, with no cut-off.</p></div>
           </div>
           <div className="new-row">
             <div className="new-num word">when<br />where<br />who</div>

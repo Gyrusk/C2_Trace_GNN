@@ -230,3 +230,7 @@ None. Known weakness: small host counts → wide confidence intervals.
 - **Tests.**
   - pytest: new `test_results_alerts_match_lofo_counts`; 28 passed.
   - Playwright: rewritten for 4 tabs; 8 tests × 4 viewports = 32 passed.
+- **Later on 2026-12-20:**
+  - The model called "Base paper approach" is now **"Snapshot GNN"** in the UI. Its subtitle reads "the base paper's method: the network as 2-min snapshots". The user preferred a plain name over the HADGA acronym (Hierarchical Attention-based Dynamic GNN Algorithm).
+  - The fair-test grid on How it works is now one round at a time: Learn from / Set the alarm line on / Test on boxes, with a round picker that auto-advances.
+  - "Full metrics" (was "Full metrics for examiners") is now a single table: 5 models × normal rule / confirmation rule (caught, false alarms, typical alert) + ranking quality. `ResultsDetail.tsx` is no longer used by the UI.

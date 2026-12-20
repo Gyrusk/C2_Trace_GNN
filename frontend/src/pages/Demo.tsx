@@ -12,7 +12,7 @@ interface DemoHost { id: string; tier: Tier; max_logit: number; ground_truth: st
 interface DemoModel { status: string; hosts?: DemoHost[]; caught?: number; missed?: number; false_alarms?: number; thresholds?: { lower: number; upper: number } }
 interface DemoResp { scenario: string; start: number; end: number; events_in_window: number; hosts_active: number; results: Record<string, DemoModel> }
 
-const PAIR = ['tgn', 'sage_lstm']   // ours vs the base paper's kind of model
+const PAIR = ['tgn', 'sage_lstm']   // ours vs the snapshot GNN (the base paper's method)
 const STAGES = ['Reading the connections', 'Updating each computer’s memory', 'Scoring every computer every 2 minutes']
 
 /* Tab 3. The question: on traffic neither model trained on, which computers does each one call a bot, and is it right? */
@@ -101,7 +101,7 @@ export default function Demo() {
 }
 
 function Mark({ ok, who }: { ok: boolean; who: string }) {
-  return <span className={`mark ${ok ? 'ok' : 'bad'}`} title={`${who === 'ours' ? 'Ours' : 'Base paper approach'} ${ok ? 'right' : 'wrong'}`}>{who === 'ours' ? 'ours' : 'base'} {ok ? '✓' : '✗'}</span>
+  return <span className={`mark ${ok ? 'ok' : 'bad'}`} title={`${who === 'ours' ? 'Ours' : 'Snapshot GNN'} ${ok ? 'right' : 'wrong'}`}>{who === 'ours' ? 'ours' : 'snapshot'} {ok ? '✓' : '✗'}</span>
 }
 
 /* One computer's 2-minute checks across the hour, each coloured by the highest tier reached in that slot. */

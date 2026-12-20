@@ -1,7 +1,35 @@
 import { useEffect, useRef, useState } from 'react'
 import { useApi, V2_MODELS, V2_NAME, V2_SUB, type AlertHost, type Alerts, type AlertTally } from '../api/client'
 import { ErrorBox, Loading, Seg } from '../components/common'
-import ResultsDetail from './ResultsDetail'
+
+const ALL = ['tgn', 'sage_lstm', 'rf', 'sage_static', 'mlp_flow']
+const ALL_NAME: Record<string, string> = { ...V2_NAME, sage_static: 'Static GraphSAGE', mlp_flow: 'Flow-only MLP' }
+
+/* One table: all five models on the same unseen-family test, both alarm rules. */
+function FullMetrics() {
+  const q = useApi<Record<string, Alerts>>(`/results/alerts?models=${ALL.join(',')}`)
+  const lofo = useApi<Record<string, { ckpt_ap?: { mean: number } }>>('/results/lofo')
+  if (!q.data) return <Loading h={160} />
+  const f = (t: AlertTally) => `${t.caught}/${t.infected}`, fa = (t: AlertTally) => `${t.false_alarms}/${t.normal}`
+  return (
+    <div className="scroll-x">
+      <table className="full">
+        <thead>
+          <tr><th rowSpan={2}>Model</th><th colSpan={3}>Normal alarm line</th><th colSpan={3}>Confirmation rule</th><th rowSpan={2}>Ranking quality</th></tr>
+          <tr><th>caught</th><th>false alarms</th><th>typical alert</th><th>caught</th><th>false alarms</th><th>typical alert</th></tr>
+        </thead>
+        <tbody>{ALL.filter(m => q.data[m]).map(m => { const a = q.data[m]; return (
+          <tr key={m} className={m === 'tgn' ? 'ours' : ''}>
+            <td>{ALL_NAME[m]}</td>
+            <td>{f(a.normal_rule)}</td><td>{fa(a.normal_rule)}</td><td>{mins(a.normal_rule.median_min)}</td>
+            <td>{f(a.confirm_rule)}</td><td>{fa(a.confirm_rule)}</td><td>{mins(a.confirm_rule.median_min)}</td>
+            <td>{lofo.data?.[m]?.ckpt_ap?.mean?.toFixed(2) ?? '—'}</td>
+          </tr>) })}</tbody>
+      </table>
+      <p className="small muted" style={{ marginTop: 10 }}>All six unseen-family rounds pooled: 34 infected and 35 normal computers. Typical alert = median time from infection to alarm. Ranking quality = average precision of the 2-minute scores (1 is perfect).</p>
+    </div>
+  )
+}
 
 type Rule = 'confirm' | 'normal'
 type KSel = 'val' | '1' | '2' | '3' | '4' | '5'
@@ -30,7 +58,7 @@ export default function Results() {
       <section className="v2-hero tight">
         <h1 className="poster mid">
           {o.caught} of {o.infected} bots caught.{' '}<br />
-          {b && <span className="soft">Base paper approach: {b.caught}.</span>}
+          {b && <span className="soft">Snapshot GNN: {b.caught}.</span>}
         </h1>
         <div className="v2-hero-side">
           <p>Each model was tested on malware families it had never seen, in six rounds. {asTested
@@ -80,7 +108,7 @@ export default function Results() {
         </ul>
       </section>
 
-      <details className="more" style={{ marginTop: 32 }}><summary>Full metrics for examiners (all five models, both splits)</summary><div className="more-body"><ResultsDetail /></div></details>
+      <details className="more" style={{ marginTop: 32 }}><summary>Full metrics</summary><div className="more-body"><FullMetrics /></div></details>
     </div>
   )
 }
