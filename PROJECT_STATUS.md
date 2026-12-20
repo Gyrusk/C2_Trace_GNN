@@ -179,3 +179,20 @@ None. Known weakness: small host counts → wide confidence intervals.
 - The source is `guide.html` + `guide.css`; images are in `img/`, resized from `report/build/fig`. Build it with `report/guide/print_guide.ps1` (headless Edge, `--print-to-pdf`).
 - Every number comes from `report/build/facts.json` and `artifacts/metrics/results.json`. Some numbers are typed into the HTML: the LOFO grid, the result bars and the per-recording chart. Rebuild the guide if the results change.
 - A copy is in the user's `Downloads\MinorProjectDocsClg\C2-TRACE_Project_Guide.pdf`. `report/guide/` is not committed yet.
+
+## 2026-12-20 — Dashboard v4: three tabs, less text
+- Why: the invigilators said the UI was good but had too much information and text. The app now has 3 tabs instead of 5:
+  - **How it works** (`/`, `pages/Home.tsx`): headline, the bot-rhythm figure, three one-line steps, two buttons.
+  - **Live demo** (`/demo`): case → Run detection (TGN + Random Forest, fixed) → Reveal the truth → Investigate. Shows the top 8 computers and a small graph. Starts on the selected recording (S11), so the first run has bots in it. No model chips, advanced settings or session tally.
+  - **Results** (`/results`): LOFO headline (caught, false alarms, typical alert time), two bar charts for the 5 models, a three-point honest takeaway. All other metrics are under one folded "Full metrics for examiners" (`ResultsDetail`). The headline numbers are plain text, not a count-up, so a screenshot never shows a half-counted value.
+- The investigation drawer shows a summary, 4 key facts, the score chart and the top 3 servers. The timeline, tables and limitations are under "Full investigation details".
+- Old links redirect: `/method`, `/how`, `/model` → `/`; `/explore`, `/explorer` → `/demo`; `/research` → `/results`.
+- Removed pages: Story, Method, Model, Explorer, Research.
+- **Backup of v3:**
+  - branch `backup/ui-v3-original` and tag `ui-v3-before-revamp` (both at 9ab3d6f);
+  - source zip `W:\MinorProject\C2-TRACE_UI_v3_original_backup.zip`.
+  - Revert the frontend: `git checkout ui-v3-before-revamp -- frontend`, then `npm run build`.
+- Tests:
+  - `frontend/tests/app.spec.ts` was rewritten for 3 tabs. 7 tests × 4 viewports = 28 passed.
+  - pytest: 27 passed.
+- `tools/video/film.js` and `report/build/capture_app.mjs` still target the v3 UI. The video, report and deck were made from v3 and were not re-rendered.

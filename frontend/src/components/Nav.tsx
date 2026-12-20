@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useApi, type Status } from '../api/client'
 
-export const TABS = [['/', 'Overview'], ['/method', 'How it works'], ['/demo', 'Live demo'], ['/explore', 'Explore'], ['/results', 'Results']] as const
+export const TABS = [['/', 'How it works'], ['/demo', 'Live demo'], ['/results', 'Results']] as const
 
 /* Mark: three nodes, one of them the bot. */
 export const Logo = () => (

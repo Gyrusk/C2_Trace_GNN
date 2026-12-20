@@ -8,26 +8,33 @@ import { ErrorBox, Loading, TierTag, useUi } from './common'
 export function InvestigationView({ inc }: { inc: Incident }) {
   const { showTruth } = useUi()
   const ov = inc.evaluation_overlay
+  const top = [...inc.relevant_destinations].sort((a, b) => b.contacts - a.contacts).slice(0, 3)
+  const flagged = inc.related_hosts.filter(r => r.independently_flagged).length
   return (
-    <div className="grid" style={{ gap: 20 }}>
+    <div className="grid" style={{ gap: 22 }}>
       <div>
-        <div className="row" style={{ marginBottom: 6 }}>
-          <TierTag tier={inc.risk_tier} />
-          <span className="mono">{inc.host}</span><span className="muted small">scenario {inc.scenario_id} · {(inc as unknown as { model?: string }).model ?? ''} model, fold {inc.model_fold} · incident {inc.incident_id}</span>
-        </div>
-        <p style={{ fontSize: 14.5 }}>{inc.summary}</p>
-        <div className="grid g3 small">
-          <div><div className="caps">Detection</div><div className="mono">{fmtTs(inc.detection_ts)}</div></div>
-          <div><div className="caps">Estimated onset (model)</div><div className="mono">{fmtTs(inc.estimated_onset_ts)}</div></div>
-          <div><div className="caps">Threat score</div><div className="mono">logit {inc.threat_logit.toFixed(2)} · p {inc.threat_probability.toFixed(3)}</div></div>
-        </div>
+        <div className="row" style={{ marginBottom: 8 }}><TierTag tier={inc.risk_tier} /><span className="mono">{inc.host}</span></div>
+        <p style={{ fontSize: 15.5, margin: 0 }}>{inc.summary}</p>
+      </div>
+      <div className="inv-facts">
+        <div><span className="caps">Alert raised</span><b className="mono">{fmtClock(inc.detection_ts)}</b></div>
+        <div><span className="caps">Behaviour began (est.)</span><b className="mono">{fmtClock(inc.estimated_onset_ts)}</b></div>
+        <div><span className="caps">Kept contacting</span><b>{inc.relevant_destinations.length} server{inc.relevant_destinations.length === 1 ? '' : 's'}</b></div>
+        <div><span className="caps">Other flagged computers</span><b>{flagged}</b></div>
       </div>
       <div>
-        <h3 style={{ marginBottom: 6 }}>Historical score look-back</h3>
+        <h3 style={{ marginBottom: 6 }}>Threat score over time</h3>
         <ScoreChart points={inc.score_trajectory} lower={inc.thresholds.lower_logit} upper={inc.thresholds.upper_logit}
           onset={showTruth ? ov.reference_onset_ts : null} markT={inc.detection_ts} height={170} />
-        <p className="muted small">Shaded bands: Suspicious (amber) and Malicious (red) tiers. Green line: detection. {showTruth ? 'Dashed black line: dataset reference onset (first labelled malicious flow).' : 'Turn on “Show ground truth” to compare with the dataset reference onset.'} {inc.estimated_onset_method}.</p>
+        <p className="muted small">Red band = malicious, amber = suspicious.{showTruth ? ' Dashed line: when the infection really started.' : ''}</p>
       </div>
+      {top.length > 0 && <div>
+        <h3 style={{ marginBottom: 8 }}>Servers it kept returning to</h3>
+        {top.map(d => <div key={d.node_id} className="prow"><span className="mono">{d.pseudonym}</span><span>{d.contacts} contacts</span>
+          <span className="muted">every {fmtDur(d.median_interval_s)}</span>{d.regular && <span className="tag accent">regular</span>}</div>)}
+      </div>}
+      <details className="more inv-more"><summary>Full investigation details</summary><div className="more-body grid" style={{ gap: 20 }}>
+      <div className="small muted">Recording {inc.scenario_id} · model fold {inc.model_fold} · incident {inc.incident_id} · threat logit {inc.threat_logit.toFixed(2)} (p {inc.threat_probability.toFixed(3)}). {inc.estimated_onset_method}.</div>
       <div>
         <h3 style={{ marginBottom: 6 }}>Incident timeline</h3>
         <ul className="tl">
@@ -57,6 +64,7 @@ export function InvestigationView({ inc }: { inc: Incident }) {
         <h3 style={{ marginBottom: 6 }}>Limitations</h3>
         <ul className="small muted" style={{ margin: 0, paddingLeft: 18 }}>{inc.limitations.map(l => <li key={l}>{l}</li>)}</ul>
       </div>
+      </div></details>
     </div>
   )
 }
