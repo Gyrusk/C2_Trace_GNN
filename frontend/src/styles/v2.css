@@ -66,6 +66,33 @@ td.fg { display: table-cell; }
 .fg.train { background: #DCDAD4; } .fg.val { background: #B9CCE2; } .fg.test { background: var(--text); }
 .legend-row i.fg { width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; }
 
+/* fair test, one round at a time */
+.round-pick { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 14px; }
+.round-pick > span { margin-right: 6px; }
+.round-pick button { border: 1px solid var(--hair); background: #fff; border-radius: 999px; padding: 6px 13px; font-size: 14px; font-weight: 500; color: var(--text-secondary); cursor: pointer; }
+.round-pick button .mono { font-size: 12px; margin-right: 3px; }
+.round-pick button:hover { color: var(--text); border-color: #CFCAC1; }
+.round-pick button.on { background: var(--text); border-color: var(--text); color: #fff; }
+.round-say { font-size: 18px; margin: 0 0 16px; }
+.round-boxes { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-bottom: 14px; }
+.rbox { border-radius: 10px; padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 6px; min-height: 210px; }
+.rbox h3 { font-size: 17px; margin: 0; }
+.rbox p { font-size: 13.5px; margin: 0 0 8px; color: var(--text-secondary); }
+.rbox.train { background: #F2F1EE; }
+.rbox.val { background: #E6EDF5; }
+.rbox.test { background: var(--text); color: #fff; }
+.rbox.test h3, .rbox.test p { color: #fff; } .rbox.test p { opacity: .75; }
+.recs { display: flex; flex-wrap: wrap; gap: 6px; align-content: flex-start; flex: 1; }
+.rec { display: inline-flex; gap: 6px; align-items: baseline; background: #fff; color: var(--text); border-radius: 6px; padding: 6px 10px; font-size: 13.5px;
+  animation: rec-in .45s cubic-bezier(.2,.8,.2,1) both; }
+.rec b { font-family: var(--font-mono); font-size: 12.5px; }
+.rbox.test .rec { background: var(--danger); color: #fff; }
+.rsum { font-size: 12px; color: var(--text-secondary); }
+.rbox.test .rsum { color: #fff; opacity: .7; }
+@keyframes rec-in { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .rec { animation: none; } }
+@media (max-width: 760px) { .round-boxes { grid-template-columns: 1fr; } .rbox { min-height: 0; } }
+
 /* demo */
 .v2-bar { max-width: none; margin: 0; border-radius: 0; background: none; border-top: 1.5px solid var(--text); border-bottom: 1px solid var(--hair); padding: 16px 0; }
 .stages { max-width: none; padding: 10px 0 0; margin: 0; }

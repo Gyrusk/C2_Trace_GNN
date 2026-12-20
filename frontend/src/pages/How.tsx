@@ -36,7 +36,7 @@ export default function How() {
 
       <section className="v2-sec">
         <h2>A fair test: the model never meets the family it is tested on</h2>
-        <p className="lede">Six rounds, one per malware family. In each round that family’s recordings are removed from training and tuning, and the model is tested on them alone.</p>
+        <p className="lede">The 13 recordings are sorted into three boxes, and the malware family under test never appears in the first two.</p>
         {res.data && ds.data && <FoldGrid res={res.data} ds={ds.data} />}
       </section>
     </div>
@@ -97,23 +97,37 @@ function TwoMemories({ d }: { d: any }) {
   )
 }
 
+/* The leave-one-family-out test, one round at a time: three boxes, and the recordings sorted into them. */
 function FoldGrid({ res, ds }: { res: any; ds: any }) {
   const scen: any[] = ds.profile?.scenarios ?? []
   const folds = Object.keys(res.splits ?? {}).filter(k => k.startsWith('lofo:'))
-  const role = (fold: string, sid: string) => {
-    const s = res.splits?.[fold]?.tgn?.split_def
-    if (!s) return ''
-    return s.test?.includes(sid) ? 'test' : s.val?.includes(sid) ? 'val' : s.train?.includes(sid) ? 'train' : ''
-  }
-  const total = scen.reduce((a, s) => a + (s.total_records ?? 0), 0)
+  const [fold, setFold] = useState<string | null>(null)
+  const [auto, setAuto] = useState(true)
+  const cur = fold ?? folds[0]
+  useEffect(() => {   // step through the rounds by itself until the visitor picks one
+    if (!auto || folds.length < 2) return
+    const id = setInterval(() => setFold(f => folds[(folds.indexOf(f ?? folds[0]) + 1) % folds.length]), 3500)
+    return () => clearInterval(id)
+  }, [auto, folds.length])   // eslint-disable-line react-hooks/exhaustive-deps
+  const def = res.splits?.[cur]?.tgn?.split_def ?? {}
+  const fam = Object.fromEntries(scen.map(s => [s.scenario, s.family]))
+  const recs = Object.fromEntries(scen.map(s => [s.scenario, s.total_records ?? 0]))
+  const box = (ids: string[] = []) => ids.map(id => <span key={`${cur}-${id}`} className="rec"><b>{id}</b>{fam[id] ?? ''}</span>)
+  const sum = (ids: string[] = []) => ids.reduce((a, id) => a + (recs[id] ?? 0), 0)
+  const famName = cur?.slice(5) ?? ''
   return (
-    <div className="foldgrid">
-      <table>
-        <thead><tr><th />{scen.map(s => <th key={s.scenario}>{s.scenario}</th>)}</tr></thead>
-        <tbody>{folds.map(f => <tr key={f}><td>{f.slice(5)} left out</td>{scen.map(s => { const r = role(f, s.scenario); return <td key={s.scenario} className={`fg ${r}`} title={r} /> })}</tr>)}</tbody>
-      </table>
-      <div className="legend-row"><span><i className="fg train" />trained on</span><span><i className="fg val" />alarm line tuned on</span><span><i className="fg test" />tested on, never seen before</span></div>
-      <p className="small muted">{total ? fmtN(total) : '…'} flow records in all. S07 (Sogou) is never used to choose anything.</p>
+    <div className="rounds">
+      <div className="round-pick" role="group" aria-label="Choose a round">
+        <span className="small muted">Round</span>
+        {folds.map((f, i) => <button key={f} className={f === cur ? 'on' : ''} aria-pressed={f === cur} onClick={() => { setAuto(false); setFold(f) }}><span className="mono">{i + 1}</span> {f.slice(5)}</button>)}
+      </div>
+      <p className="round-say">Round {folds.indexOf(cur) + 1} of {folds.length}: every <b>{famName}</b> recording is hidden until the final test.</p>
+      <div className="round-boxes">
+        <div className="rbox train"><h3>1 · Learn from</h3><p>The model trains on these.</p><div className="recs">{box(def.train)}</div><span className="rsum mono">{fmtN(sum(def.train))} flows</span></div>
+        <div className="rbox val"><h3>2 · Set the alarm line on</h3><p>Thresholds and the confirmation rule are chosen here, never on the test.</p><div className="recs">{box(def.val)}</div><span className="rsum mono">{fmtN(sum(def.val))} flows</span></div>
+        <div className="rbox test"><h3>3 · Test on</h3><p>A family the model has never seen.</p><div className="recs">{box(def.test)}</div><span className="rsum mono">{fmtN(sum(def.test))} flows</span></div>
+      </div>
+      <p className="small muted">Six rounds, so every family gets one turn as the unseen test. S07 (Sogou) is kept aside as an extra check and never used to choose anything.</p>
     </div>
   )
 }
