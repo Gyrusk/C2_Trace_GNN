@@ -4,46 +4,85 @@
 
 **Finding malware-infected computers by the rhythm of their traffic, not its content.**
 
-M.Tech minor project · Behaviour-based detection of malware command-and-control traffic with temporal graph neural networks
+M.Tech minor project · Behaviour-based detection of malware command-and-control traffic with temporal graph networks
 
-<img src="docs/media/rhythm.gif" width="820" alt="A real bot's hour of traffic: red dots are its check-ins with its controller every 3.8 minutes; the model's threat score crosses the red line 52 seconds after the infection shows">
+<img src="docs/media/v2/overview.png" width="860" alt="C2-TRACE overview: 'A bot has to phone home. We listen for the rhythm.' above one real hour of a bot's traffic">
 
 </div>
 
-<br>
+> **You are on the `ui-v2` branch: the redesigned interface.** The original five-tab interface stays on [`master`](../../tree/master).
+> The two branches share the same data, models and results; only the web app differs. They are kept apart on purpose and are not merged.
 
 ## The idea
 
-An infected computer has to keep in touch with the attacker's server, so it "phones home" again and again. The content can be encrypted, but the *habit* still shows: who it talks to, and when.
+An infected computer has to keep in touch with the attacker's server, so it "phones home" again and again. The messages can be encrypted, but the *timing* still shows: who it talks to, and when.
 
-1. **Record.** 13 real recordings from a university network (CTU-13), **19,975,082** connections. Only flow records are used: who, to whom, when, how many bytes. There are no packet contents.
-2. **Stream.** The connections become one temporal graph, replayed in time order. A score at time *t* never sees anything after *t*.
-3. **Remember.** A **Temporal Graph Network** keeps a running memory for every computer. A GRU updates it on each connection, with a time encoding and attention over the 15 most recent contacts. It has 218,017 parameters.
-4. **Judge.** Every 2 minutes, each computer gets a threat score: **clear, suspicious or malicious**. The thresholds are chosen on separate tuning recordings.
-5. **Explain.** Each alert can be investigated. The system estimates when the behaviour started, which destinations the computer kept returning to, and which other computers touched the same places.
-
-## Does it work?
-
-This is the hardest test: **leave one malware family out**. Each of the 6 families is removed from training and threshold tuning entirely, then tested. A computer counts as caught if the model ever raises a red alert for it.
-
-| Model | Infected computers caught | False alarms | Ranking quality (AP) | Typical time to alert |
-|---|:---:|:---:|:---:|:---:|
-| **TGN + MLP (ours)** | **24/34** | **4/35** | 0.89 | 4.2 min |
-| Snapshot GraphSAGE + LSTM | 24/34 | 4/35 | 0.80 | 5.7 min |
-| Static GraphSAGE | 24/34 | 6/35 | 0.93 | 1.8 min |
-| Random Forest (hand-made behaviour features) | 33/34 | 3/35 | 0.97 | 1.6 min |
-| Flow-only MLP (single connections, no history) | 12/34 | 8/35 | 0.85 | 29.3 min |
-
-**In plain words:**
-- Every model that looks at behaviour over time beats the one that sees connections in isolation (12/34).
-- On a dataset this small, a Random Forest on good behaviour features is just as strong, and we report that.
-- The graph model learns behaviour straight from the connection stream, and its memory is what powers the investigation timeline.
-- Neris was the hardest family to catch.
-- With 35 infected computers in total, every rate has wide error bars. The app shows 95% intervals.
+1. **Record.** 13 real recordings from a university network (CTU-13): **19,975,082** connections. Only flow records are used (who, to whom, when, how many bytes), never packet contents.
+2. **Stream.** The connections are replayed in time order as one temporal graph. A score at time *t* never sees anything after *t*.
+3. **Remember.** A **Temporal Graph Network** keeps a running memory for every computer and updates it on every connection (GRU memory, time encoding, attention over the 15 most recent contacts; 218,017 parameters).
+4. **Judge.** Every 2 minutes each computer is rated **clear, suspicious or malicious**. Alarm lines are set on separate tuning recordings, never on the test.
+5. **Explain.** Every alert can be investigated: when the behaviour began, which server it kept calling and how regularly, and which other computers are involved.
 
 <div align="center">
-<img src="docs/media/demo.gif" width="820" alt="Live demo: five models judge a real one-hour slice of recorded traffic; after the reveal, TGN caught 10 of 10 infected computers and the flow-only MLP caught none">
-<br><sub>The live demo on a real one-hour slice of an Rbot recording: 289,175 connections and 13 computers. TGN caught 10/10; the flow-only MLP caught 0/10. This is one case; the table above is the evaluation.</sub>
+<img src="docs/media/v2/rhythm.png" width="860" alt="One real hour: red dots are the bot's check-ins with its controller every 3.8 minutes; our model's score crosses into the red band 52 seconds after the infection starts">
+</div>
+
+## What this project adds
+
+We compare our model with the **Snapshot GNN**, the base paper's kind of model: a graph neural network that looks at the network as a series of 2-minute snapshots and remembers the last 8 of them. (Base paper: N. Sun, L. Chen, G. Han, "HADGA: Hierarchical Attention-Based Dynamic GNN Algorithm for IoT Botnet Detection," *IEEE Internet of Things Journal*, 2025. Our Snapshot GNN is our own implementation of that idea, not the authors' code.)
+
+| | |
+|---|---|
+| **A memory with no cut-off** | The Snapshot GNN sees the last 16 minutes. Our model updates each computer's memory on every connection and keeps it for the whole recording. |
+| **A confirmation rule** | The alarm goes off only when a computer stays suspicious for several 2-minute checks in a row. How many is chosen per round on tuning recordings only. |
+| **An explanation for every alert** | Onset estimate, the destinations the computer kept returning to, their timing, and related computers, exportable as HTML, JSON or CSV. |
+
+<div align="center">
+<img src="docs/media/v2/memories.png" width="860" alt="The same hour drawn twice: the Snapshot GNN keeps only the last eight 2-minute pictures, our model keeps a running memory of everything so far">
+</div>
+
+## Results
+
+The hardest test: **leave one malware family out.** In each of six rounds, one family's recordings are removed from training and tuning, and the model is tested on that family alone. Pooled over the rounds: **34 infected and 35 normal computers**.
+
+<div align="center">
+<img src="docs/media/v2/rounds.png" width="860" alt="One round of the test: the recordings sorted into Learn from, Set the alarm line on, and Test on; Rbot is the unseen family in this round">
+</div>
+
+| Model | Caught (normal alarm line) | False alarms | Caught (confirmation rule) | False alarms | Typical alert, confirmation rule | Ranking quality |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|
+| **Ours (TGN)** | 24/34 | 4/35 | **28/34** | **4/35** | 23 min | 0.89 |
+| Snapshot GNN (base paper's method) | 24/34 | 4/35 | 22/34 | 6/35 | 32 min | 0.80 |
+| Random Forest | **33/34** | **3/35** | 21/34 | 3/35 | 49 min | 0.97 |
+| Static GraphSAGE | 24/34 | 6/35 | 28/34 | 6/35 | 23 min | 0.93 |
+| Flow-only MLP | 12/34 | 8/35 | 21/34 | 8/35 | 2.3 h | 0.85 |
+
+*Typical alert = median time from infection to alarm. Ranking quality = average precision of the 2-minute scores (1 is perfect).*
+
+**In plain words**
+- With the confirmation rule, our model catches the most bots (28 of 34) with 4 false alarms. The Snapshot GNN catches 22 with 6.
+- With the normal alarm line, a Random Forest on our behaviour features catches more (33 of 34). We report that.
+- The confirmation rule costs time: our typical alert moves from 1.6 min to 23 min after infection.
+- Our model ranks bots above normal computers almost perfectly. Most misses happen because an alarm line tuned on other families is too strict for the new one.
+- 34 + 35 computers is a small test set; a difference of one or two computers is within noise.
+
+<div align="center">
+<img src="docs/media/v2/lines.png" width="860" alt="Every infected computer as one line, with a mark where each model raised the alarm">
+<br><sub>Results tab: every infected computer is one line, and each mark is when a model raised the alarm. No mark means missed.</sub>
+</div>
+
+## Inside the app
+
+| Tab | What it answers |
+|---|---|
+| **Overview** | Can you tell a bot from a normal computer without reading its traffic? One real hour of one real bot, and the three additions above. |
+| **How it works** | What does each model get to see? The same hour drawn as the Snapshot GNN and our model remember it (drag the time slider), the model in five steps, and the fair test one round at a time. |
+| **Live demo** | On traffic neither model trained on, which computers does each call a bot? One row per computer, one cell per 2-minute check. Reveal the truth, then investigate any computer. |
+| **Results** | Which bots did each model catch, and when? Switch between the confirmation rule and the normal alarm line, see every infected computer as a line and every normal one as a square, and open **Full metrics** for all five models. |
+
+<div align="center">
+<img src="docs/media/v2/demo.png" width="860" alt="Live demo on recording S11 (Rbot): ours caught 3 of 3 infected computers, the Snapshot GNN 2 of 3, no false alarms">
+<br><sub>Live demo on recording S11 (Rbot): ours caught 3 of 3 infected computers, the Snapshot GNN 2 of 3. One case; the table above is the evaluation.</sub>
 </div>
 
 ## Try it
@@ -55,75 +94,44 @@ On Windows:
 .\run.ps1                  # then, any time, offline: http://127.0.0.1:8765
 ```
 
-Linux/macOS: run `./setup.sh --data --train`, then `./run.sh`. Add `-Cpu` / `--cpu` for CPU-only PyTorch. `run` never downloads or trains anything.
+Linux/macOS: `./setup.sh --data --train`, then `./run.sh`. Add `-Cpu` / `--cpu` for CPU-only PyTorch. `run` never downloads or trains anything.
 
-Model checkpoints, predictions, the demo cache and the raw-IP host manifest are generated, not stored in the repo. `-Data` downloads the flows and rebuilds the manifest. `-Train` trains the models and writes everything the app reads.
+Switching between the two interfaces:
+
+```powershell
+git switch ui-v2     # this interface   (or: git switch master for the original)
+cd frontend; npm run build; cd ..
+.\run.ps1
+```
+
+Model checkpoints, predictions, the demo cache and the raw-IP host manifest are generated, not stored in the repo. `-Data` downloads the flows and rebuilds the manifest; `-Train` trains the models and writes everything the app reads.
 
 > Research prototype. It runs locally and replays **recorded** traffic only. It cannot operate malware, contact captured destinations, generate traffic or act on a live network.
-
-## Inside the app
-
-| Tab | What you see |
-|---|---|
-| **Overview** | One real bot's hour of traffic next to a normal computer's, with the model's score crossing the line, plus the key numbers |
-| **How it works** | The pipeline with real counts, the model's building blocks, the leave-one-family-out grid, what each part contributes, the training curve |
-| **Live demo** | Pick a random slice of real traffic, let five models judge every computer, reveal the truth, investigate any host |
-| **Explore** | Any recording as a live communication graph, host scores over time, and an investigation drawer with an exportable report |
-| **Results** | Five models compared on caught, false alarms, ranking quality and time to alert, then family by family; full metrics in folds for examiners |
-
-<div align="center">
-<img src="docs/media/investigate.gif" width="820" alt="Explore: the communication graph of a recording; clicking a malicious host and opening its investigation shows the incident timeline">
-<br><sub>Explore and investigate: every alert comes with its story.</sub>
-</div>
-
-| How it works | Results |
-|---|---|
-| <img src="docs/media/method.gif" alt="How it works: pipeline counts, the temporal graph network, and the leave-one-family-out grid"> | <img src="docs/media/results.gif" alt="Results: headline numbers and comparison bars for five models"> |
-
-The full launch video (1080p, 60 fps) is recorded frame by frame from the running app by `tools/video/`; see [the video notes](docs/VIDEO.md).
 
 <details>
 <summary><b>For the technically curious</b></summary>
 
 <br>
 
-- **Data:** CTU-13 bidirectional NetFlow (`.binetflow`) for all 13 scenarios. Each event is dated at flow end, when its features become known. Hosts appear as scenario-scoped pseudonyms (`S11-h001025`); raw IPs never leave the backend. No pcaps or executables are ever downloaded.
-- **Model:** a TGN written in PyTorch: memory 100-d (GRU), time encoding 32-d, temporal attention over K=15 neighbours, an MLP head with 64 hidden units, and BCE loss. It was trained in 80 s on a laptop RTX 4060 and runs at ~519k events/s.
+- **Data:** CTU-13 bidirectional NetFlow (`.binetflow`) for all 13 scenarios. Each event is dated at flow end, when its features become known. Computers appear as scenario-scoped pseudonyms (`S11-h001025`); raw IPs never leave the backend. No pcaps or executables are ever downloaded.
+- **Model:** a TGN in PyTorch: 100-d GRU memory, 32-d time encoding, temporal attention over K=15 neighbours, an MLP head with 64 hidden units, BCE loss. Trained in about 80 s on a laptop RTX 4060; about 519k events/s at test time.
 - **Features:** 26 causal host features (beacon timing regularity, fan-out, port and byte profiles, …). A test checks that future events never change past features.
-- **Baselines:** Random Forest and a flow-level MLP on the same features and alert rule; static GraphSAGE; snapshot GraphSAGE + LSTM on 2-minute graphs.
-- **Protocol:**
-  - **Config A** trains on S01, S06 and S09, validates on S02 and S08, and tests on S03–S05 and S10–S13. **Config B** reverses the roles.
-  - **LOFO** uses 6 folds, one held-out family each; a family is never split across folds.
-  - **S07** (Sogou) is an auxiliary check, never used for selection.
-  - Thresholds live in logit space, chosen on validation only.
-  - Host-level metrics come with Wilson 95% intervals.
-- **Ablations (Config A, host AP):**
+- **Compared models:** Snapshot GNN = GraphSAGE on 2-minute snapshot graphs + LSTM over the last 8 snapshots; static GraphSAGE; Random Forest and a flow-level MLP on the same features. All use the same splits and alarm rules.
+- **Protocol:** six leave-one-family-out rounds (Neris, Rbot, Virut, DonBot/Menti, Murlo, NSIS.ay); a family is never split across rounds. S07 (Sogou) is an auxiliary check, never used for selection. Thresholds live in logit space and are chosen on tuning recordings only.
+- **Confirmation rule:** alarm once k consecutive checkpoints are above the Suspicious threshold; k is the smallest value in 1..5 with no normal tuning computer alarming (else 5). Computed per computer from stored predictions by `backend/services/alerts.py` (`GET /api/results/alerts`); a test checks it against the stored evaluation.
+- **Ablations (Config A, host AP):** full model 0.85 · no time encoding 0.83 · no memory 0.83 · no edge features 0.96 · no beacon features 0.92 · no host features 0.67 · K=5 0.95 · K=30 0.70 · focal loss 0.90. With 20 test positives, differences under about 0.1 are noise; removing the host features hurts most.
+- **Stack:** PyTorch · FastAPI · React 19 + TypeScript · Sigma.js/graphology · D3 · GSAP.
+- **More:** [model](docs/MODEL.md) · [investigation](docs/INVESTIGATION.md) · [data](docs/DATA.md) · [design](DESIGN.md) · [status and all results](PROJECT_STATUS.md)
 
-  | Variant | Host AP |
-  |---|---|
-  | Full model | 0.85 |
-  | No time encoding | 0.83 |
-  | No memory | 0.83 |
-  | No edge features | 0.96 |
-  | No beacon features | 0.92 |
-  | No host features | 0.67 |
-  | K=5 | 0.95 |
-  | K=30 | 0.70 |
-  | Focal loss | 0.90 |
-
-  With 20 test positives, differences under about 0.1 are noise. Removing the host features hurts most.
-- **Investigation:** it looks back over stored checkpoint scores and flows to estimate onset, finds destinations the host contacted repeatedly, and separates related hosts the model flagged on its own from hosts that only share a destination. Reports export as HTML, JSON or CSV.
-- **Stack:** PyTorch · FastAPI · React 19 + TypeScript · Sigma.js/graphology · D3 · GSAP + Lenis.
-- **Full details:** [model](docs/MODEL.md) · [investigation](docs/INVESTIGATION.md) · [data](docs/DATA.md) · [design](DESIGN.md) · [demo guide](docs/DEMO_GUIDE.md) · [status and all results](PROJECT_STATUS.md)
-
-**Reproduce:**
+**Reproduce and test:**
 
 ```powershell
-.\setup.ps1 -Data -Train                                         # download, preprocess, train TGN + baselines, LOFO, calibration
-.\.venv\Scripts\python.exe -X utf8 scripts\run_ablations.py      # the 8 ablations
+.\setup.ps1 -Data -Train                                         # download, preprocess, train all models, LOFO, calibration
+.\.venv\Scripts\python.exe -X utf8 scripts\run_ablations.py      # the ablations
 .\.venv\Scripts\python.exe -X utf8 scripts\prepare_story.py      # the Overview figure
-.\.venv\Scripts\python.exe -X utf8 -m pytest -q tests            # safety, splits, metrics, causality, API, fresh inference
-cd frontend; npx playwright test                                 # 5 pages × 4 viewports (app must be running)
+.\.venv\Scripts\python.exe -X utf8 -m pytest -q tests            # safety, splits, metrics, causality, API, alarm rules
+cd frontend; npx playwright test                                 # 4 tabs x 4 screen sizes (app must be running)
+node tests/capture_readme.mjs http://127.0.0.1:8765              # regenerate the README images
 ```
 
 </details>
